@@ -1,7 +1,7 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Shop from "./pages/Shop";
-import ProductDetails from "./pages/ProductDetails";
+import ProductDetails from "./pages/ProductDetailsWithReviews";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Wishlist from "./pages/Wishlist";
@@ -12,8 +12,29 @@ import Shipping from "./pages/Shipping";
 import Returns from "./pages/Returns";
 import Privacy from "./pages/Privacy";
 import Terms from "./pages/Terms";
+import Account from "./pages/Account";
+import AdminLogin from "./pages/AdminLogin";
+import AdminDashboard from "./pages/AdminDashboard";
+import AdminProducts from "./pages/admin/Products";
+import AdminCategories from "./pages/AdminCategories";
+import AdminOrders from "./pages/AdminOrders";
+import AdminFinance from "./pages/AdminFinance";
+import AdminInventory from "./pages/AdminInventory";
+import AdminCustomers from "./pages/AdminCustomers";
+import AdminCommunications from "./pages/AdminCommunications";
+import AdminDelivery from "./pages/AdminDelivery";
+import AdminPromotions from "./pages/AdminPromotions";
+import AdminStaff from "./pages/AdminStaff";
+import AdminContent from "./pages/AdminContent";
+import AdminReviews from "./pages/AdminReviews";
+import CmsTextPage from "./pages/CmsTextPage";
+import ShopProductCard from "./components/ShopProductCard";
+import { getStorefrontProducts } from "./services/productService";
+import AdminRoute from "./components/AdminRoute";
 import { CartProvider, useCart } from "./context/CartContext";
 import { WishlistProvider, useWishlist } from "./context/WishlistContext";
+import { useSiteContent } from "./context/SiteContentContext";
+import { whatsappLink } from "./config/business";
 
 const makeIcon = (symbol) => function Icon({ size = 24 }) {
   return (
@@ -59,10 +80,18 @@ const categories = [
 
 function Navbar({ cartCount, wishlistCount }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+
+  const submitSearch = (event) => {
+    event.preventDefault();
+    const query = searchQuery.trim();
+    window.location.href = query ? `/shop?search=${encodeURIComponent(query)}` : "/shop";
+  };
 
   return (
     <header className="navbar">
-      <a href="#home" className="brand">
+      <a href="/" className="brand">
         <span className="brand-mark">LF</span>
         <span className="brand-text">
           LUXURY FURNITURE
@@ -79,9 +108,23 @@ function Navbar({ cartCount, wishlistCount }) {
       </nav>
 
       <div className="nav-actions">
-        <button className="icon-button" aria-label="Search">
+        <button className="icon-button" aria-label="Search" onClick={() => setSearchOpen((open) => !open)}>
           <Search size={19} />
         </button>
+        {searchOpen && (
+          <form className="nav-search-form" onSubmit={submitSearch}>
+            <input
+              autoFocus
+              type="search"
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search furniture..."
+              aria-label="Search furniture"
+            />
+            <button type="submit">Search</button>
+          </form>
+        )}
+        <a href="/account" className="account-nav-link">Account</a>
 
         <a href="/wishlist" className="wishlist-nav-button" aria-label="My wishlist"><Heart size={20} /><span className="wishlist-nav-count">{wishlistCount}</span></a>
         <a href="/cart" className="cart-button" aria-label="Shopping bag">
@@ -102,32 +145,28 @@ function Navbar({ cartCount, wishlistCount }) {
 }
 
 function Hero() {
+  const { content } = useSiteContent();
+  const home = content.home || {};
   return (
     <section className="hero" id="home">
       <div className="hero-content">
         <span className="eyebrow">
           <span className="gold-line" />
-          THE ART OF LUXURY LIVING
+          {home.eyebrow || "THE ART OF LUXURY LIVING"}
         </span>
 
-        <h1>
-          Elevate Your
-          <br />
-          Living <em>Space.</em>
-        </h1>
+        <h1>{home.title || "Elevate Your Living Space."}</h1>
 
         <p>
-          Discover exceptional furniture that transforms
-          ordinary spaces into extraordinary experiences.
-          Elegance, comfort and craftsmanship in every detail.
+          {home.description || "Discover exceptional furniture that transforms ordinary spaces into extraordinary experiences. Elegance, comfort and craftsmanship in every detail."}
         </p>
 
         <div className="hero-buttons">
-          <a href="#shop" className="btn-gold">
+          <a href="/shop" className="btn-gold">
             Explore Collection <ArrowUpRight size={18} />
           </a>
 
-          <a href="#about" className="btn-outline">
+          <a href="/about" className="btn-outline">
             Discover Our Story
           </a>
         </div>
@@ -150,7 +189,7 @@ function Hero() {
 
       <div className="hero-image">
         <img
-          src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1400"
+          src={home.image_url || "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1400"}
           alt="Elegant luxury living room"
         />
 
@@ -166,22 +205,24 @@ function Hero() {
 }
 
 function Categories() {
+  const { content } = useSiteContent();
+  const home = content.home || {};
   return (
     <section className="categories section" id="collections">
       <div className="section-heading">
         <div>
           <span className="eyebrow dark-eyebrow">CURATED FOR YOUR HOME</span>
-          <h2>Explore Our <em>Collections</em></h2>
+          <h2>{home.featured_collection_text || <>Explore Our <em>Collections</em></>}</h2>
         </div>
 
-        <a href="#shop" className="text-link">
+        <a href="/shop" className="text-link">
           View All Collections <ArrowRight size={17} />
         </a>
       </div>
 
       <div className="category-grid">
         {categories.map((category, index) => (
-          <a href="#shop" className="category-card" key={category.name}>
+          <a href="/shop" className="category-card" key={category.name}>
             <img src={category.image} alt={category.name} />
 
             <div className="category-overlay">
@@ -192,11 +233,24 @@ function Categories() {
           </a>
         ))}
       </div>
+      {home.promo_title && <div className="home-promo-note"><span className="eyebrow dark-eyebrow">FROM THE JOURNAL</span><h3>{home.promo_title}</h3><p>{home.promo_body}</p></div>}
     </section>
   );
 }
 
-function FeaturedProducts() {
+function FeaturedProducts({ onAddToCart }) {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+    getStorefrontProducts().then((data) => {
+      if (mounted) setProducts(data.filter((product) => product.featured).slice(0, 4));
+    }).catch(() => {
+      if (mounted) setProducts([]);
+    });
+    return () => { mounted = false; };
+  }, []);
+
   return (
     <section className="featured section" id="shop">
       <div className="section-heading">
@@ -209,17 +263,17 @@ function FeaturedProducts() {
           </p>
         </div>
 
-        <a href="#contact" className="text-link">
+        <a href="/contact" className="text-link">
           Explore More <ArrowRight size={17} />
         </a>
       </div>
 
-      <div className="shop-empty-state">
+      {products.length ? <div className="product-grid">{products.map((product) => <ShopProductCard key={product.id} product={product} onAddToCart={onAddToCart} />)}</div> : <div className="shop-empty-state">
         <div className="empty-icon" aria-hidden="true">⌂</div>
         <h3>Our collection is being prepared</h3>
         <p>Our furniture collection will appear here once products are added to the catalogue.</p>
         <a href="/shop" className="btn-gold">Visit the Shop <ArrowUpRight size={18} /></a>
-      </div>
+      </div>}
     </section>
   );
 }
@@ -248,7 +302,7 @@ function About() {
           your vision of home to life.
         </p>
 
-        <a href="#contact" className="btn-gold">
+        <a href="/contact" className="btn-gold">
           Discover More <ArrowUpRight size={18} />
         </a>
       </div>
@@ -301,8 +355,24 @@ function Footer() {
         <div className="footer-column">
           <h4>Follow Us</h4>
           <div className="social-links">
-            <a href="/contact" aria-label="Instagram">◎</a>
-            <a href="/contact" aria-label="Facebook">f</a>
+            <a
+              href="https://www.facebook.com/profile.php?id=100091327534563"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit our Facebook page"
+              title="Facebook"
+            >
+              <span className="social-icon social-icon-facebook" aria-hidden="true">f</span>
+            </a>
+            <a
+              href="https://www.tiktok.com/@www.peterluxury.com?_r=1&_t=ZS-9BtQBZK6Hkk"
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Visit our TikTok profile"
+              title="TikTok"
+            >
+              <span className="social-icon social-icon-tiktok" aria-hidden="true">♪</span>
+            </a>
           </div>
         </div>
       </div>
@@ -313,6 +383,11 @@ function Footer() {
       </div>
     </footer>
   );
+}
+
+function WhatsAppFloat() {
+  const message = encodeURIComponent("Hello Luxury Furniture Murang'a, I need assistance with your furniture collection.");
+  return <a className="whatsapp-float" href={whatsappLink("Hello Luxury Furniture Murang'a, I need assistance with your furniture collection.")} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">WhatsApp</a>;
 }
 
 function AppContent() {
@@ -335,11 +410,44 @@ function AppContent() {
   const isReturnsPage = window.location.pathname === "/returns";
   const isPrivacyPage = window.location.pathname === "/privacy";
   const isTermsPage = window.location.pathname === "/terms";
+  const isAccountPage = window.location.pathname === "/account";
+  const isAdminLoginPage = window.location.pathname === "/admin/login";
+  const isAdminProductsPage = window.location.pathname.startsWith("/admin/products");
+  const isAdminCategoriesPage = window.location.pathname.startsWith("/admin/categories");
+  const isAdminOrdersPage = window.location.pathname.startsWith("/admin/orders");
+  const isAdminFinancePage = window.location.pathname.startsWith("/admin/finance");
+  const isAdminInventoryPage = window.location.pathname.startsWith("/admin/inventory");
+  const isAdminCustomersPage = window.location.pathname.startsWith("/admin/customers");
+  const isAdminCommunicationsPage = window.location.pathname.startsWith("/admin/communications");
+  const isAdminDeliveryPage = window.location.pathname.startsWith("/admin/delivery");
+  const isAdminPromotionsPage = window.location.pathname.startsWith("/admin/promotions");
+  const isAdminStaffPage = window.location.pathname.startsWith("/admin/staff");
+  const isAdminContentPage = window.location.pathname.startsWith("/admin/content");
+  const isAdminReviewsPage = window.location.pathname.startsWith("/admin/reviews");
+  const isAdminPage = window.location.pathname === "/admin";
+
+  if (isAdminLoginPage) return <AdminLogin />;
+  if (isAdminProductsPage) return <AdminRoute permission="products"><AdminProducts /></AdminRoute>;
+  if (isAdminCategoriesPage) return <AdminRoute permission="categories"><AdminCategories /></AdminRoute>;
+  if (isAdminOrdersPage) return <AdminRoute permission="orders"><AdminOrders /></AdminRoute>;
+  if (isAdminFinancePage) return <AdminRoute permission="finance"><AdminFinance /></AdminRoute>;
+  if (isAdminInventoryPage) return <AdminRoute permission="inventory"><AdminInventory /></AdminRoute>;
+  if (isAdminCustomersPage) return <AdminRoute permission="customers"><AdminCustomers /></AdminRoute>;
+  if (isAdminCommunicationsPage) return <AdminRoute permission="communications"><AdminCommunications /></AdminRoute>;
+  if (isAdminDeliveryPage) return <AdminRoute permission="delivery"><AdminDelivery /></AdminRoute>;
+  if (isAdminPromotionsPage) return <AdminRoute permission="promotions"><AdminPromotions /></AdminRoute>;
+  if (isAdminStaffPage) return <AdminRoute permission="staff"><AdminStaff /></AdminRoute>;
+  if (isAdminContentPage) return <AdminContent />;
+  if (isAdminReviewsPage) return <AdminRoute permission="reviews"><AdminReviews /></AdminRoute>;
+  if (isAdminPage) return <AdminRoute><AdminDashboard /></AdminRoute>;
 
   return (
     <>
       <Navbar cartCount={cartCount} wishlistCount={wishlistCount} />
-      {isShopPage ? <Shop onAddToCart={handleAddToCart} /> : isProductPage ? <ProductDetails onAddToCart={handleAddToCart} /> : isCartPage ? <Cart /> : isCheckoutPage ? <Checkout /> : isWishlistPage ? <Wishlist onAddToCart={handleAddToCart} /> : isAboutPage ? <AboutPage /> : isContactPage ? <Contact /> : isFaqPage ? <FAQ /> : isShippingPage ? <Shipping /> : isReturnsPage ? <Returns /> : isPrivacyPage ? <Privacy /> : isTermsPage ? <Terms /> : <main><Hero /><Categories /><FeaturedProducts onAdd={handleAddToCart} /><About /></main>}
+      <div className="page-transition" key={window.location.pathname}>
+        {isShopPage ? <Shop onAddToCart={handleAddToCart} /> : isProductPage ? <ProductDetails onAddToCart={handleAddToCart} /> : isCartPage ? <Cart /> : isCheckoutPage ? <Checkout /> : isWishlistPage ? <Wishlist onAddToCart={handleAddToCart} /> : isAboutPage ? <CmsTextPage pageKey="about" fallback={<AboutPage />} /> : isContactPage ? <Contact /> : isFaqPage ? <CmsTextPage pageKey="faq" fallback={<FAQ />} /> : isShippingPage ? <CmsTextPage pageKey="shipping" fallback={<Shipping />} /> : isReturnsPage ? <CmsTextPage pageKey="returns" fallback={<Returns />} /> : isPrivacyPage ? <CmsTextPage pageKey="privacy" fallback={<Privacy />} /> : isTermsPage ? <CmsTextPage pageKey="terms" fallback={<Terms />} /> : isAccountPage ? <Account /> : <main><Hero /><Categories /><FeaturedProducts onAdd={handleAddToCart} /><About /></main>}
+      </div>
+      <WhatsAppFloat />
       <Footer />
     </>
   );

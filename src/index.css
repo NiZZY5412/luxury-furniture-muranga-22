@@ -240,6 +240,39 @@ img {
   border: none;
 }
 
+.nav-search-form {
+  position: absolute;
+  top: calc(100% + 14px);
+  right: 7%;
+  display: flex;
+  gap: 8px;
+  padding: 8px;
+  background: var(--navy);
+  border: 1px solid rgba(217, 221, 224, .35);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .18);
+  z-index: 20;
+}
+
+.nav-search-form input {
+  width: 220px;
+  border: 0;
+  padding: 10px 12px;
+  color: var(--navy);
+  background: var(--cream);
+  outline: none;
+}
+
+.nav-search-form button {
+  border: 0;
+  padding: 0 14px;
+  color: var(--navy);
+  background: var(--gold);
+  font: inherit;
+  font-size: 11px;
+  letter-spacing: .4px;
+  cursor: pointer;
+}
+
 .cart-button {
   position: relative;
 }
@@ -744,11 +777,39 @@ img {
 
 .social-links {
   display: flex;
-  gap: 15px;
+  gap: 12px;
 }
 
 .social-links a {
   color: var(--gold);
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(214, 166, 78, .5);
+  border-radius: 50%;
+  transition: color .25s, background-color .25s, transform .25s;
+}
+
+.social-links a:hover {
+  color: var(--navy);
+  background: var(--gold);
+  transform: translateY(-2px);
+}
+
+.social-icon {
+  line-height: 1;
+  font-weight: 700;
+}
+
+.social-icon-facebook {
+  font-family: Arial, sans-serif;
+  font-size: 21px;
+}
+
+.social-icon-tiktok {
+  font-size: 22px;
 }
 
 .footer-bottom {
@@ -925,3 +986,5 @@ img {
   }
 }
 
+.whatsapp-float { position: fixed; right: 22px; bottom: 22px; z-index: 10; display: inline-flex; align-items: center; justify-content: center; padding: 13px 17px; border-radius: 999px; background: #1e6b45; color: #fff; box-shadow: 0 8px 24px #08120d55; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+.whatsapp-float:hover { background: #174f35; transform: translateY(-2px); }

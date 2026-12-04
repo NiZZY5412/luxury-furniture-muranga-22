@@ -1,0 +1,32 @@
+import { useEffect, useMemo, useState } from "react";
+import { Package, Plus, Search } from "lucide-react";
+import { productCategories } from "../../data/products";
+import { deleteProduct, duplicateProduct, emptyProduct, getCategories, getProduct, getProductImages, getProducts, saveProduct, updateProduct } from "../../services/productService";
+import ProductForm from "../../components/admin/ProductForm";
+import ProductTable from "../../components/admin/ProductTable";
+import "../../styles/admin-products.css";
+
+export default function Products() {
+  const path = window.location.pathname; const editingId = path.match(/\/admin\/products\/([^/]+)\/edit/)?.[1]; const isNew = path.endsWith("/new");
+  if (editingId || isNew) return <Editor id={editingId} />;
+  return <List />;
+}
+
+function List() {
+  const [products, setProducts] = useState([]); const [categories, setCategories] = useState([]); const [search, setSearch] = useState(""); const [category, setCategory] = useState("all"); const [loading, setLoading] = useState(true); const [error, setError] = useState("");
+  const load = async () => { setLoading(true); try { const [productData, categoryData] = await Promise.all([getProducts(), getCategories()]); setCategories(categoryData); const categoryMap = Object.fromEntries(categoryData.map((item) => [item.id, item.name])); setProducts(productData.map((item) => ({ ...item, category: item.category || categoryMap[item.category_id], published: item.published ?? item.status === "published", archived: item.archived ?? item.status === "archived", featured: item.featured ?? item.is_featured }))); } catch (queryError) { setError(queryError.message); } finally { setLoading(false); } };
+  useEffect(() => { load(); }, []);
+  const filtered = useMemo(() => products.filter((product) => (!search || [product.name, product.sku, product.category].some((value) => String(value || "").toLowerCase().includes(search.toLowerCase()))) && (category === "all" || product.category === category || product.category_id === category)), [products, search, category]);
+  const remove = async (product) => { if (!window.confirm(`Delete ${product.name || "this product"}?`)) return; const { error: deleteError } = await deleteProduct(product.id); if (deleteError) setError(deleteError.message); else setProducts((current) => current.filter((item) => item.id !== product.id)); };
+  const duplicate = async (product) => { const { error: duplicateError } = await duplicateProduct(product); if (duplicateError) setError(duplicateError.message); else load(); };
+  const toggle = async (product, field) => { const changes = field === "published" && product.status ? { status: product.status === "published" ? "draft" : "published" } : { [field]: !product[field] }; const { error: updateError } = await updateProduct(product.id, changes); if (updateError) setError(updateError.message); else setProducts((current) => current.map((item) => item.id === product.id ? { ...item, ...changes, published: changes.status ? changes.status === "published" : !product[field] } : item)); };
+  return <div className="admin-product-page"><header className="admin-product-header"><div><span className="admin-eyebrow">CATALOGUE MANAGEMENT</span><h1>Products</h1><p>Manage actual products stored in your Supabase catalogue.</p></div><button className="admin-product-primary" onClick={() => window.location.assign("/admin/products/new")}><Plus size={17} /> Add Product</button></header><div className="admin-product-toolbar"><label className="admin-product-search"><Search size={16} /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search by name or SKU..." /></label><select value={category} onChange={(event) => setCategory(event.target.value)}><option value="all">All categories</option>{[...new Map([...productCategories.map((name) => [name, name]), ...categories.map((item) => [item.id, item.name])]).entries()].map(([value, label]) => <option value={value} key={value}>{label}</option>)}</select></div>{error && <div className="admin-dashboard-error">{error}</div>}<section className="admin-product-table-card">{loading ? <div className="admin-product-empty">Loading catalogue...</div> : filtered.length ? <ProductTable products={filtered} onEdit={(product) => window.location.assign(`/admin/products/${product.id}/edit`)} onDelete={remove} onDuplicate={duplicate} onToggle={toggle} /> : <div className="admin-product-empty"><Package size={35} /><h2>No products found</h2><p>Products created here will appear in the storefront after publishing.</p></div>}</section></div>;
+}
+
+function Editor({ id }) {
+  const [product, setProduct] = useState(emptyProduct); const [loading, setLoading] = useState(Boolean(id)); const [saving, setSaving] = useState(false); const [error, setError] = useState("");
+  useEffect(() => { if (!id) return; Promise.all([getProduct(id), getProductImages(id)]).then(([result, imageRows]) => { if (result.error || !result.data) setError(result.error?.message || "Product not found."); else setProduct({ ...emptyProduct, ...result.data, category: result.data.category || "", pricing_type: result.data.price_on_request ? "contact" : "price", available: result.data.availability === "in_stock", featured: result.data.is_featured ?? result.data.featured, published: result.data.status === "published", price: result.data.price ?? "", images: imageRows.map((image) => image.signedUrl).filter(Boolean) }); setLoading(false); }).catch((loadError) => { setError(loadError.message); setLoading(false); }); }, [id]);
+  const submit = async (nextProduct, files) => { setSaving(true); setError(""); try { await saveProduct(nextProduct, files, id); window.location.assign("/admin/products"); } catch (saveError) { setError(saveError.message || "Unable to save product."); } finally { setSaving(false); } };
+  if (loading) return <div className="admin-product-page"><div className="admin-product-empty">Loading product...</div></div>;
+  return <div className="admin-product-page"><header className="admin-product-header"><div><button className="admin-back-button" onClick={() => window.location.assign("/admin/products")}>← Products</button><span className="admin-eyebrow">CATALOGUE MANAGEMENT</span><h1>{id ? "Edit product" : "Add product"}</h1><p>Use confirmed product information only.</p></div></header>{error && <div className="admin-dashboard-error">{error}</div>}<ProductForm initialProduct={product} onSubmit={submit} onCancel={() => window.location.assign("/admin/products")} saving={saving} /></div>;
+}

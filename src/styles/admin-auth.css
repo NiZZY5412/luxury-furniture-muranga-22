@@ -1,0 +1,426 @@
+
+/* =========================================
+   LUXURY FURNITURE MURANG'A
+   PREMIUM ADMIN LOGIN DESIGN
+   Dark Charcoal + Sage Green
+========================================= */
+
+.admin-auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.12fr 0.88fr;
+  background: #111412;
+  color: #F5F5F2;
+  font-family: inherit;
+  overflow: hidden;
+}
+
+/* =========================================
+   LEFT IMAGE / BRAND SECTION
+========================================= */
+
+.admin-auth-brand {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 70px;
+
+  background:
+    linear-gradient(
+      rgba(10, 14, 11, 0.22),
+      rgba(10, 14, 11, 0.65)
+    ),
+    url("/images/admin-furniture.jpg")
+    center / cover no-repeat;
+}
+
+.admin-brand-content {
+  position: relative;
+  z-index: 2;
+  max-width: 500px;
+  width: 100%;
+}
+
+.admin-brand-label {
+  color: #A4BFA0;
+  font-size: 11px;
+  letter-spacing: 5px;
+  font-weight: 600;
+}
+
+.admin-brand-content h1 {
+  color: #F5F5F2;
+  font-family: "Playfair Display", serif;
+  font-size: clamp(42px, 5vw, 76px);
+  font-weight: 400;
+  line-height: 1.15;
+  margin: 28px 0;
+}
+
+.admin-brand-content h1 span {
+  display: block;
+  color: #A4BFA0;
+  font-family: inherit;
+  font-size: 19px;
+  font-weight: 400;
+  letter-spacing: 5px;
+  margin-top: 15px;
+}
+
+.admin-brand-divider {
+  width: 65px;
+  height: 2px;
+  background: #A4BFA0;
+  margin: 32px 0;
+}
+
+.admin-brand-content p {
+  max-width: 390px;
+  color: #D0D4CF;
+  font-size: 13px;
+  line-height: 2;
+  letter-spacing: 0.3px;
+}
+
+.admin-brand-footer {
+  display: block;
+  color: #A4BFA0;
+  font-size: 9px;
+  letter-spacing: 4px;
+  margin-top: 75px;
+}
+
+/* =========================================
+   RIGHT LOGIN SECTION
+========================================= */
+
+.admin-auth-form-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #171B18;
+  padding: 28px 55px;
+}
+
+.admin-auth-form-wrapper {
+  width: 100%;
+  max-width: 450px;
+}
+
+/* Back link */
+
+.admin-back-link {
+  display: inline-block;
+  color: #A4AAA4;
+  font-size: 12px;
+  text-decoration: none;
+  margin-bottom: 28px;
+  transition: color 0.3s ease;
+}
+
+.admin-back-link:hover {
+  color: #A4BFA0;
+}
+
+/* Login heading */
+
+.admin-form-eyebrow {
+  display: block;
+  color: #A4BFA0;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  margin-bottom: 18px;
+}
+
+.admin-auth-form-wrapper h2 {
+  font-family: "Playfair Display", serif;
+  color: #F5F5F2;
+  font-size: clamp(29px, 2.8vw, 39px);
+  font-weight: 400;
+  margin: 8px 0 10px;
+  line-height: 1.2;
+}
+
+.admin-form-description {
+  color: #A4AAA4;
+  font-size: 12px;
+  line-height: 1.9;
+  margin-bottom: 25px;
+  max-width: 380px;
+}
+
+/* =========================================
+   FORM INPUTS
+========================================= */
+
+.admin-auth-form-wrapper form {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.admin-auth-form-wrapper label {
+  color: #E1E4DF;
+  font-size: 12px;
+  font-weight: 500;
+  margin-bottom: 12px;
+}
+
+.admin-auth-form-wrapper input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 13px 16px;
+
+  background: #1B201D;
+  border: 1px solid #343B35;
+  border-radius: 13px;
+
+  color: #F5F5F2;
+  font-size: 13px;
+
+  outline: none;
+  margin-bottom: 16px;
+
+  transition:
+    border-color 0.3s ease,
+    background 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.admin-auth-form-wrapper input::placeholder {
+  color: #858C85;
+}
+
+.admin-auth-form-wrapper input:focus {
+  border-color: #A4BFA0;
+  background: #202621;
+  box-shadow: 0 0 0 3px rgba(164, 191, 160, 0.08);
+}
+
+/* =========================================
+   PASSWORD INPUT
+========================================= */
+
+.admin-password-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+.admin-password-wrapper input {
+  padding-right: 55px;
+}
+
+.admin-password-wrapper button {
+  position: absolute;
+  top: 0;
+  right: 10px;
+
+  height: 48px;
+  width: 38px;
+
+  display: grid;
+  place-items: center;
+
+  background: transparent;
+  border: none;
+  color: #A4AAA4;
+  cursor: pointer;
+  transition: color 0.3s ease;
+}
+
+.admin-password-wrapper button:hover {
+  color: #A4BFA0;
+}
+
+.admin-password-wrapper svg {
+  width: 19px;
+  height: 19px;
+}
+
+/* =========================================
+   LOGIN BUTTON
+========================================= */
+
+.admin-login-button {
+  width: 100%;
+  min-height: 50px;
+
+  background: #A4BFA0;
+  color: #171B18;
+
+  border: none;
+  border-radius: 40px;
+
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+
+  cursor: pointer;
+  margin-top: 8px;
+
+  transition:
+    background 0.3s ease,
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+}
+
+.admin-login-button:hover {
+  background: #B8D0B2;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(164, 191, 160, 0.15);
+}
+
+.admin-login-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* =========================================
+   ERROR MESSAGE
+========================================= */
+
+.admin-auth-error {
+  background: rgba(180, 55, 55, 0.12);
+  border: 1px solid rgba(220, 90, 90, 0.3);
+  border-radius: 9px;
+
+  color: #FFAAAA;
+  font-size: 12px;
+  line-height: 1.7;
+
+  padding: 14px;
+  margin-bottom: 18px;
+}
+
+/* =========================================
+   SECURITY MESSAGE
+========================================= */
+
+.admin-auth-security {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+
+  color: #858C85;
+  font-size: 10px;
+
+  margin-top: 18px;
+}
+
+.admin-auth-security svg {
+  color: #A4BFA0;
+}
+
+/* =========================================
+   LOADING STATE
+========================================= */
+
+.auth-loading {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  background: #111412;
+  color: #A4BFA0;
+  font-size: 13px;
+}
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 1000px) {
+  .admin-auth-page {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .admin-auth-brand {
+    padding: 40px;
+  }
+
+  .admin-auth-form-section {
+    padding: 45px 30px;
+  }
+}
+
+@media (max-width: 800px) {
+  .admin-auth-page {
+    grid-template-columns: 1fr;
+    overflow: visible;
+  }
+
+  .admin-auth-brand {
+    min-height: 300px;
+    padding: 45px 30px;
+  }
+
+  .admin-brand-content h1 {
+    font-size: 44px;
+    margin: 20px 0;
+  }
+
+  .admin-brand-divider {
+    margin: 20px 0;
+  }
+
+  .admin-brand-content p {
+    font-size: 12px;
+  }
+
+  .admin-brand-footer {
+    margin-top: 25px;
+  }
+
+  .admin-auth-form-section {
+    min-height: auto;
+    padding: 55px 28px 70px;
+  }
+
+  .admin-auth-form-wrapper {
+    max-width: 480px;
+  }
+
+  .admin-back-link {
+    margin-bottom: 35px;
+  }
+}
+
+@media (max-width: 480px) {
+  .admin-auth-brand {
+    min-height: 250px;
+    padding: 35px 24px;
+  }
+
+  .admin-brand-content h1 {
+    font-size: 37px;
+  }
+
+  .admin-brand-content h1 span {
+    font-size: 15px;
+  }
+
+  .admin-auth-form-section {
+    padding: 40px 23px 55px;
+  }
+
+  .admin-auth-form-wrapper h2 {
+    font-size: 33px;
+  }
+
+  .admin-form-description {
+    margin-bottom: 32px;
+  }
+
+  .admin-auth-form-wrapper input {
+    padding: 15px;
+  }
+
+  .admin-login-button {
+    min-height: 56px;
+  }
+}

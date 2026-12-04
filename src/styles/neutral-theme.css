@@ -1,0 +1,218 @@
+:root {
+  --gold: #d9dde0;
+  --gold-dark: #8d979b;
+  --cream: #f1f2ef;
+  --beige: #b9c0c1;
+}
+
+html, body {
+  background: #f1f2ef;
+}
+
+.page-transition {
+  animation: pageSlideIn 560ms cubic-bezier(.22, .8, .25, 1) both;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+@keyframes pageSlideIn {
+  from { opacity: 0; transform: translate3d(34px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition { animation: none; }
+}
+
+#root {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  border-inline: 0;
+}
+
+.gold-line,
+.brand-mark,
+.eyebrow,
+.hero h1 em,
+.section-heading h2 em,
+.about-content h2 em,
+.hero-image-label,
+.btn-gold,
+.cart-count,
+.wishlist-nav-count,
+.cart-primary-button,
+.checkout-button,
+.checkout-submit,
+.about-primary-button,
+.faq-contact-button,
+.wishlist-explore-button,
+.policy-help a {
+  background-color: #d9dde0 !important;
+  border-color: #d9dde0 !important;
+  color: #172027 !important;
+}
+
+.eyebrow,
+.hero h1 em,
+.section-heading h2 em,
+.about-content h2 em,
+.brand-mark,
+.brand-text small,
+.hero-stats strong,
+.hero-image-label,
+.btn-gold,
+.cart-count,
+.wishlist-nav-count,
+.shop-hero > span,
+.shop-eyebrow,
+.product-detail-category,
+.product-detail-price strong,
+.availability.available,
+.checkout-heading > span,
+.checkout-review > span,
+.contact-hero > span,
+.contact-eyebrow,
+.faq-hero > span,
+.faq-contact > span,
+.policy-hero-inner > span,
+.policy-updated,
+.policy-section-number {
+  color: #8d979b !important;
+}
+
+.hero-image-label,
+.btn-gold,
+.cart-primary-button,
+.checkout-button,
+.checkout-submit,
+.about-primary-button,
+.faq-contact-button,
+.wishlist-explore-button,
+.policy-help a {
+  color: #172027 !important;
+}
+
+.category-overlay span,
+.product-tag,
+.wishlist.liked,
+.rating,
+.product-wishlist-button,
+.shop-wishlist-button.saved,
+.shop-product-badge,
+.product-add-cart,
+.checkout-section-heading,
+.contact-detail-icon,
+.faq-chevron,
+.policy-note,
+.policy-draft-notice {
+  color: #8d979b !important;
+}
+
+.product-tag,
+.shop-product-badge,
+.product-add-cart,
+.checkout-submit,
+.policy-help {
+  background-color: #26343a !important;
+}
+
+.category-card,
+.shop-product-image,
+.product-main-image,
+.product-image-placeholder,
+.cart-item-image,
+.checkout-product img {
+  background-color: #e2e5e3;
+}
+
+.section-heading h2 em,
+.about-intro-content h2 em,
+.related-heading h2 em,
+.wishlist-heading h1 em,
+.cart-heading h1 em,
+.checkout-heading h1 em,
+.checkout-review h1 em,
+.contact-information h2 em,
+.contact-bottom h2 em,
+.faq-contact h2 em,
+.about-section-heading h2 em {
+  color: #65747a !important;
+}
+
+.footer-main {
+  grid-template-columns: 2fr repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.eyebrow,
+.hero h1 em,
+.section-heading h2 em,
+.about-content h2 em {
+  background-color: transparent !important;
+}
+
+.hero h1 {
+  color: #f4f5f2 !important;
+}
+
+.hero h1 em {
+  color: #d9dde0 !important;
+}
+
+.account-nav-link {
+  color: #d9dde0;
+  font-size: 11px;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+
+.account-nav-link:hover {
+  color: #ffffff;
+}
+
+/* Brighter, clearer storefront branding */
+.brand-mark {
+  width: 54px;
+  height: 54px;
+  background: #e9b95f !important;
+  border-color: #e9b95f !important;
+  color: #102a25 !important;
+  font-size: 23px;
+}
+
+.brand-text {
+  color: #fffdf5 !important;
+  font-size: 15px;
+  letter-spacing: 2.5px;
+}
+
+.brand-text small {
+  color: #79e0b0 !important;
+  font-size: 10px;
+  letter-spacing: 6px;
+  margin-top: 7px;
+}
+
+@media (max-width: 760px) {
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    font-size: 19px;
+  }
+
+  .brand-text {
+    font-size: 11px;
+    letter-spacing: 1.7px;
+  }
+
+  .brand-text small {
+    font-size: 8px;
+    letter-spacing: 4px;
+  }
+}

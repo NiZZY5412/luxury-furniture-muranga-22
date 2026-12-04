@@ -1,1 +1,508 @@
-.about-page{background:#E8DDC8;color:#24211D}.about-hero{min-height:580px;padding:100px 8%;background:#102A25;color:#E8DDC8;display:flex;align-items:center;justify-content:space-between;gap:35px}.about-hero-content{max-width:700px}.about-hero span,.about-intro-label span,.about-section-heading>span,.about-collection>div:first-child>span{font-size:10px;letter-spacing:3px;color:#E9B95F;font-weight:700}.about-hero h1{font-family:var(--font-heading);font-size:clamp(45px,6vw,76px);line-height:1.15;font-weight:400;margin:25px 0}.about-hero h1 em,.about-collection h2 em{color:#E9B95F}.about-hero p,.about-collection p{max-width:450px;color:#D4DADD;font-size:13px;line-height:2;margin-bottom:30px}.about-primary-button{display:inline-flex;padding:16px 23px;background:#E9B95F;color:#171612;font-size:11px;font-weight:700}.about-hero-decoration{width:300px;height:300px;border:1px solid #375465;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#E9B95F}.about-hero-decoration>span{font-family:var(--font-heading);font-size:110px}.about-hero-decoration small{font-size:8px;letter-spacing:3px}.about-introduction{padding:110px 9%;display:grid;grid-template-columns:.7fr 1.3fr;gap:60px}.about-intro-label span,.about-section-heading>span{color:#92794f}.about-intro-label div{width:70px;height:1px;background:#C99845;margin-top:20px}.about-intro-content{max-width:700px}.about-intro-content h2,.about-section-heading h2,.about-collection h2{font-family:var(--font-heading);font-size:clamp(34px,4vw,49px);font-weight:400;line-height:1.25;margin-bottom:25px}.about-intro-content h2 em,.about-section-heading h2 em{color:#3D493C}.about-intro-content p,.about-collection p{color:#77736c;font-size:13px;line-height:2;margin-bottom:18px}.about-text-link{color:#3D493C;font-size:12px;font-weight:700}.about-values{background:#F2EBDD;padding:95px 7%}.about-section-heading{text-align:center;max-width:650px;margin:0 auto 55px}.about-section-heading h2{margin:18px 0}.about-section-heading p{color:#77736c;font-size:13px}.about-values-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.about-value-card{background:#E8DDC8;padding:30px 24px;min-height:250px;position:relative}.about-value-number{position:absolute;top:20px;right:20px;color:#C7B8A5;font-size:11px}.about-value-icon{color:#C99845;font-size:27px;margin:25px 0}.about-value-card h3{font-family:var(--font-heading);font-size:20px;font-weight:400;margin-bottom:12px}.about-value-card p{color:#77736c;font-size:11px;line-height:1.9}.about-collection{padding:100px 8%;background:#3D493C;color:#E8DDC8;display:grid;grid-template-columns:1fr 1fr;gap:60px;align-items:center}.about-collection-art{min-height:350px;border:1px solid #647260;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:35px;color:#E9B95F}.about-collection-art>span,.about-collection-art small{font-size:9px;letter-spacing:3px}.about-art-circle{width:180px;height:180px;border:1px solid #E9B95F;border-radius:50%;display:grid;place-items:center;font-size:80px}@media(max-width:850px){.about-hero-decoration{width:200px;height:200px}.about-introduction{grid-template-columns:1fr}.about-values-grid{grid-template-columns:repeat(2,1fr)}}@media(max-width:550px){.about-hero{padding:85px 6%}.about-hero-decoration{display:none}.about-introduction,.about-values{padding:70px 6%}.about-values-grid,.about-collection{grid-template-columns:1fr}.about-collection{padding:75px 6%;gap:40px}}
+
+/* =========================================
+   LUXURY FURNITURE MURANG'A
+   ABOUT PAGE — REFINED DESIGN
+========================================= */
+
+.about-page {
+  width: 100%;
+  overflow: hidden;
+  background: #E8DDC8;
+  color: #24211D;
+  box-sizing: border-box;
+}
+
+.about-page *,
+.about-page *::before,
+.about-page *::after {
+  box-sizing: border-box;
+}
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.about-hero {
+  position: relative;
+  width: 100%;
+  min-height: 580px;
+  padding: 100px 8%;
+  background: #102A25;
+  color: #E8DDC8;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 50px;
+}
+
+.about-hero > div:first-child {
+  flex: 1 1 650px;
+  min-width: 0;
+  max-width: 850px;
+}
+
+.about-hero-content {
+  width: 100%;
+  max-width: 760px;
+}
+
+/* Small brand label */
+
+.about-hero > div:first-child > span {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: #E9B95F;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+/* MAIN HEADING — OVERLAP FIX */
+
+.about-hero h1 {
+  display: block !important;
+  position: relative;
+  width: 100%;
+  max-width: 760px;
+
+  margin: 25px 0 28px;
+  padding: 0;
+
+  color: #F4F1E8 !important;
+  font-family: var(--font-heading), Georgia, serif;
+
+  font-size: clamp(42px, 5.2vw, 76px);
+  font-weight: 400;
+  line-height: 1.16 !important;
+  letter-spacing: -0.035em;
+
+  white-space: normal;
+  overflow-wrap: normal;
+  word-break: normal;
+
+  transform: none !important;
+}
+
+/* Each headline line gets its own row */
+
+.about-hero-title-line {
+  display: block !important;
+  position: static !important;
+
+  width: 100%;
+  height: auto;
+  min-height: 0;
+
+  margin: 0 !important;
+  padding: 0 !important;
+
+  color: #F4F1E8 !important;
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 1.16 !important;
+  letter-spacing: inherit;
+
+  white-space: normal;
+  transform: none !important;
+}
+
+/* Gold emphasis */
+
+.about-hero h1 em {
+  display: inline;
+  color: #E9B95F !important;
+  font-style: italic;
+}
+
+/* Hero description */
+
+.about-hero p {
+  max-width: 480px;
+  margin: 0 0 30px;
+
+  color: #D4DADD;
+  font-size: 14px;
+  line-height: 1.9;
+}
+
+/* Hero button */
+
+.about-primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 16px 25px;
+
+  background: #E9B95F;
+  color: #171612;
+
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+
+  transition: background 0.25s ease,
+              transform 0.25s ease;
+}
+
+.about-primary-button:hover {
+  background: #F4D18D;
+  transform: translateY(-2px);
+}
+
+/* Decorative circle */
+
+.about-hero-decoration {
+  width: 300px;
+  height: 300px;
+  flex: 0 0 300px;
+
+  border: 1px solid #375465;
+  border-radius: 50%;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  color: #E9B95F;
+}
+
+.about-hero-decoration > span {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 110px;
+  line-height: 1;
+}
+
+.about-hero-decoration small {
+  font-size: 8px;
+  letter-spacing: 3px;
+}
+
+/* =========================================
+   INTRODUCTION
+========================================= */
+
+.about-introduction {
+  width: 100%;
+  padding: 110px 9%;
+
+  display: grid;
+  grid-template-columns: 0.7fr 1.3fr;
+  gap: 60px;
+}
+
+.about-intro-label span,
+.about-section-heading > span {
+  color: #92794F;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.about-intro-label div {
+  width: 70px;
+  height: 1px;
+  margin-top: 20px;
+  background: #C99845;
+}
+
+.about-intro-content {
+  max-width: 700px;
+}
+
+.about-intro-content h2,
+.about-section-heading h2,
+.about-collection h2 {
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: clamp(34px, 4vw, 49px);
+  font-weight: 400;
+  line-height: 1.25;
+  margin: 0 0 25px;
+}
+
+.about-intro-content h2 em,
+.about-section-heading h2 em {
+  color: #3D493C;
+}
+
+.about-intro-content p,
+.about-collection p {
+  color: #77736C;
+  font-size: 13px;
+  line-height: 2;
+  margin-bottom: 18px;
+}
+
+.about-text-link {
+  color: #3D493C;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* =========================================
+   VALUES SECTION
+========================================= */
+
+.about-values {
+  width: 100%;
+  padding: 95px 7%;
+  background: #F2EBDD;
+}
+
+.about-section-heading {
+  max-width: 650px;
+  margin: 0 auto 55px;
+  text-align: center;
+}
+
+.about-section-heading h2 {
+  margin: 18px 0;
+}
+
+.about-section-heading p {
+  color: #77736C;
+  font-size: 13px;
+  line-height: 1.9;
+}
+
+.about-values-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.about-value-card {
+  position: relative;
+  min-height: 250px;
+  padding: 30px 24px;
+  background: #E8DDC8;
+}
+
+.about-value-number {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  color: #C7B8A5;
+  font-size: 11px;
+}
+
+.about-value-icon {
+  margin: 25px 0;
+  color: #C99845;
+  font-size: 27px;
+}
+
+.about-value-card h3 {
+  margin-bottom: 12px;
+  font-family: var(--font-heading), Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+}
+
+.about-value-card p {
+  color: #77736C;
+  font-size: 11px;
+  line-height: 1.9;
+}
+
+/* =========================================
+   COLLECTION SECTION
+========================================= */
+
+.about-collection {
+  width: 100%;
+  padding: 100px 8%;
+
+  background: #3D493C;
+  color: #E8DDC8;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.about-collection > div:first-child > span {
+  color: #E9B95F;
+  font-size: 10px;
+  letter-spacing: 3px;
+  font-weight: 700;
+}
+
+.about-collection h2 {
+  color: #F4F1E8;
+}
+
+.about-collection h2 em {
+  color: #E9B95F;
+}
+
+.about-collection p {
+  color: #D4DADD;
+}
+
+/* Collection artwork */
+
+.about-collection-art {
+  min-height: 350px;
+  padding: 30px;
+
+  border: 1px solid #647260;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 35px;
+
+  color: #E9B95F;
+}
+
+.about-collection-art > span,
+.about-collection-art small {
+  font-size: 9px;
+  letter-spacing: 3px;
+}
+
+.about-art-circle {
+  width: 180px;
+  height: 180px;
+
+  border: 1px solid #E9B95F;
+  border-radius: 50%;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 80px;
+}
+
+/* =========================================
+   TABLET RESPONSIVENESS
+========================================= */
+
+@media (max-width: 850px) {
+
+  .about-hero {
+    min-height: auto;
+    padding: 85px 7%;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 45px;
+  }
+
+  .about-hero > div:first-child {
+    flex: 1 1 auto;
+    width: 100%;
+  }
+
+  .about-hero h1 {
+    max-width: 100%;
+    font-size: clamp(42px, 7vw, 64px);
+  }
+
+  .about-hero-decoration {
+    width: 200px;
+    height: 200px;
+    flex-basis: 200px;
+  }
+
+  .about-hero-decoration > span {
+    font-size: 75px;
+  }
+
+  .about-introduction {
+    grid-template-columns: 1fr;
+    gap: 35px;
+  }
+
+  .about-values-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .about-collection {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+}
+
+/* =========================================
+   MOBILE RESPONSIVENESS
+========================================= */
+
+@media (max-width: 550px) {
+
+  .about-hero {
+    padding: 75px 6%;
+  }
+
+  .about-hero h1 {
+    font-size: clamp(37px, 10vw, 52px);
+    line-height: 1.2 !important;
+    letter-spacing: -0.025em;
+    margin: 22px 0;
+  }
+
+  .about-hero-title-line {
+    line-height: 1.2 !important;
+  }
+
+  .about-hero-decoration {
+    display: none;
+  }
+
+  .about-hero p {
+    font-size: 13px;
+  }
+
+  .about-introduction,
+  .about-values {
+    padding: 70px 6%;
+  }
+
+  .about-values-grid {
+    grid-template-columns: 1fr;
+    gap: 15px;
+  }
+
+  .about-value-card {
+    min-height: 210px;
+  }
+
+  .about-collection {
+    padding: 75px 6%;
+    gap: 35px;
+  }
+
+  .about-collection-art {
+    min-height: 280px;
+  }
+
+  .about-art-circle {
+    width: 145px;
+    height: 145px;
+    font-size: 65px;
+  }
+}
+
+/* =========================================
+   SMALL MOBILE DEVICES
+========================================= */
+
+@media (max-width: 360px) {
+
+  .about-hero h1 {
+    font-size: 35px;
+  }
+
+  .about-hero {
+    padding: 65px 5%;
+  }
+
+  .about-primary-button {
+    width: 100%;
+  }
+}

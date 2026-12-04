@@ -27,6 +27,8 @@
 .product-add-cart { width: 100%; min-height: 54px; background: #102A25; color: #E9B95F; border: none; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 12px; font-weight: 700; letter-spacing: 1px; cursor: pointer; }
 .product-add-cart:hover:not(:disabled) { background: #C99845; color: #102A25; } .product-add-cart:disabled { background: #C7B8A5; color: #493327; cursor: not-allowed; }
 .product-detail-note { color: #827564; font-size: 10px; line-height: 1.8; margin-top: 16px; }
+.product-whatsapp-button { width: 100%; min-height: 50px; margin-top: 12px; background: #1e6b45; color: #fff; display: flex; justify-content: center; align-items: center; text-decoration: none; font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+.product-whatsapp-button:hover { background: #174f35; }
 .product-wishlist-button { width: 100%; min-height: 50px; margin-top: 12px; background: transparent; border: 1px solid #C99845; color: #493327; font-size: 12px; cursor: pointer; }
 .product-wishlist-button:hover, .product-wishlist-button[aria-pressed="true"] { color: #A33F42; background: #F2EBDD; }
 .product-description-section { margin: 0 7% 75px; padding: 50px; background: #F2EBDD; } .product-description-section > span, .related-heading > span { color: #92794f; font-size: 10px; letter-spacing: 2px; }
