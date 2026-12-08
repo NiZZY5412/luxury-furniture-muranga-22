@@ -1,16 +1,19 @@
-node_modules/
-dist/
 .env
 .env.*
-.env.local
 !.env.example
-.DS_Store
-*.log
+node_modules/
+dist/
+.vercel/
 
 # Supabase temporary files
 supabase/.temp/
 
-# Environment files
+# Environment and secrets
 .env
 .env.*
 !.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+.vercel/
