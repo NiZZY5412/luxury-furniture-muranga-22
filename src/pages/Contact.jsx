@@ -1,8 +1,9 @@
 import { useState } from "react";
+import { STORE_EMAIL } from "../config/business";
 import "../styles/contact.css";
 
 const BUSINESS_PHONE = "+254 703 905971";
-const BUSINESS_EMAIL = "luxury.fntr021.interior@gmail.com";
+const BUSINESS_EMAIL = STORE_EMAIL;
 
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);

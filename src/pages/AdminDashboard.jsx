@@ -85,8 +85,22 @@ function formatMoney(value) {
 }
 
 async function readTable(table) {
-  const { data, error } = await supabase.from(table).select("*");
-  return { data: data || [], error };
+  const { data, error } = await supabase
+    .from(table)
+    .select("*");
+
+  if (error) {
+    console.error(
+      `[ADMIN DASHBOARD] Failed to load ${table}:`,
+      error
+    );
+  }
+
+  return {
+    table,
+    data: data || [],
+    error,
+  };
 }
 
 export default function AdminDashboard() {
@@ -101,15 +115,70 @@ export default function AdminDashboard() {
 
   useEffect(() => {
     let active = true;
-    Promise.all(["products", "orders", "payments", "profiles", "enquiries"].map(readTable))
-      .then((results) => {
+
+    async function loadDashboard() {
+      setLoading(true);
+      setError("");
+
+      try {
+        const tables = [
+          "products",
+          "orders",
+          "payments",
+          "profiles",
+          "enquiries",
+        ];
+
+        const results = await Promise.all(
+          tables.map(readTable)
+        );
+
         if (!active) return;
-        const failed = results.find((result) => result.error);
-        setData({ products: results[0].data, orders: results[1].data, payments: results[2].data, customers: results[3].data, enquiries: results[4].data });
-        if (failed) setError("Some dashboard data is not available yet. Create the related Supabase tables to activate every metric.");
-      })
-      .catch(() => { if (active) setError("Unable to load dashboard data. Check your Supabase connection."); })
-      .finally(() => { if (active) setLoading(false); });
+
+        const failed = results.filter(
+          (result) => result.error
+        );
+
+        setData({
+          products: results[0].data,
+          orders: results[1].data,
+          payments: results[2].data,
+          customers: results[3].data,
+          enquiries: results[4].data,
+        });
+
+        if (failed.length > 0) {
+          const details = failed.map(
+            (item) =>
+              `${item.table}: ${item.error.message}`
+          );
+
+          console.error(
+            "[ADMIN DASHBOARD] Query failures:",
+            failed
+          );
+
+          setError(
+            "Dashboard database errors: " +
+              details.join(" | ")
+          );
+        }
+      } catch (err) {
+        console.error(
+          "[ADMIN DASHBOARD] Unexpected error:",
+          err
+        );
+
+        if (active) {
+          setError(err.message || "Unable to load dashboard.");
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadDashboard();
+
     return () => { active = false; };
   }, []);
 

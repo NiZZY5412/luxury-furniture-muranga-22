@@ -1,7 +1,7 @@
 import imageCompression from "browser-image-compression";
 import { supabase } from "../lib/supabase";
 
-const BUCKET = "furniture";
+const BUCKET = "furniture-images";
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 
 const PRODUCT_COLUMNS = "id, category_id, name, slug, sku, description, price, price_on_request, availability, status, is_featured, inventory_mode, inventory_method, stock_quantity, reserved_quantity, low_stock_threshold, damaged_quantity, returned_quantity, cost_price, created_by, created_at, updated_at";
@@ -29,11 +29,14 @@ export async function getProducts() {
 }
 
 export async function getCategories() {
-  const result = await supabase.from("categories").select("id, name, slug, description, is_active").order("name", { ascending: true });
+  const result = await supabase.from("categories").select("*").order("display_order", { ascending: true }).order("name", { ascending: true });
   if (!result.error) return result.data || [];
-  const fallback = await supabase.from("categories").select("*").order("display_order", { ascending: true });
-  if (fallback.error) throw fallback.error;
-  return fallback.data || [];
+  throw result.error;
+}
+
+export async function getStorefrontCategories() {
+  const categoryRows = await getCategories();
+  return categoryRows.filter((category) => category.is_active !== false);
 }
 
 export async function getProductImages(productId) {
@@ -66,7 +69,7 @@ export async function getStorefrontProducts() {
   if (!productRows || productRows.length === 0) return [];
 
   const categoryRows = await getCategories();
-  const categories = Object.fromEntries(categoryRows.map((category) => [category.id, category]));
+  const categories = Object.fromEntries(categoryRows.filter((category) => category.is_active !== false).map((category) => [category.id, category]));
   const imageMap = await getProductImageMap(productRows.map((product) => product.id));
 
   return productRows.map((product) => {

@@ -6,3 +6,11 @@ dist/
 !.env.example
 .DS_Store
 *.log
+
+# Supabase temporary files
+supabase/.temp/
+
+# Environment files
+.env
+.env.*
+!.env.example

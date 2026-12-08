@@ -29,7 +29,7 @@ import AdminContent from "./pages/AdminContent";
 import AdminReviews from "./pages/AdminReviews";
 import CmsTextPage from "./pages/CmsTextPage";
 import ShopProductCard from "./components/ShopProductCard";
-import { getStorefrontProducts } from "./services/productService";
+import { getStorefrontCategories, getStorefrontProducts } from "./services/productService";
 import AdminRoute from "./components/AdminRoute";
 import { CartProvider, useCart } from "./context/CartContext";
 import { WishlistProvider, useWishlist } from "./context/WishlistContext";
@@ -55,28 +55,27 @@ const ArrowUpRight = makeIcon("↗");
 const ArrowRight = makeIcon("→");
 const Heart = makeIcon("♡");
 
-const categories = [
-  {
-    name: "Living Room",
-    image:
-      "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=900",
-  },
-  {
-    name: "Bedroom",
-    image:
-      "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?w=900",
-  },
-  {
-    name: "Dining",
-    image:
-      "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=900",
-  },
-  {
-    name: "Office",
-    image:
-      "https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=900",
-  },
-];
+function useStorefrontCategories() {
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    let mounted = true;
+
+    getStorefrontCategories()
+      .then((data) => {
+        if (mounted) setCategories(data);
+      })
+      .catch((error) => {
+        console.error("Unable to load storefront categories:", error);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  return categories;
+}
 
 function Navbar({ cartCount, wishlistCount }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -207,33 +206,58 @@ function Hero() {
 function Categories() {
   const { content } = useSiteContent();
   const home = content.home || {};
+  const categories = useStorefrontCategories();
   return (
     <section className="categories section" id="collections">
       <div className="section-heading">
         <div>
-          <span className="eyebrow dark-eyebrow">CURATED FOR YOUR HOME</span>
-          <h2>{home.featured_collection_text || <>Explore Our <em>Collections</em></>}</h2>
+          <span className="eyebrow dark-eyebrow">
+            CURATED FOR YOUR HOME
+          </span>
+          <h2>
+            {home.featured_collection_text || (
+              <>Explore Our <em>Collections</em></>
+            )}
+          </h2>
         </div>
 
         <a href="/shop" className="text-link">
-          View All Collections <ArrowRight size={17} />
+          View All Collections
+          <ArrowRight size={17} />
         </a>
       </div>
 
-      <div className="category-grid">
-        {categories.map((category, index) => (
-          <a href="/shop" className="category-card" key={category.name}>
-            <img src={category.image} alt={category.name} />
+      {categories.length > 0 ? (
+        <div className="category-grid">
+          {categories.map((category, index) => (
+            <a
+              href={`/shop?category=${encodeURIComponent(category.name)}`}
+              className="category-card"
+              key={category.id}
+            >
+              {category.image && (
+                <img src={category.image} alt={category.name} />
+              )}
 
-            <div className="category-overlay">
-              <span>0{index + 1}</span>
-              <h3>{category.name}</h3>
-              <ArrowUpRight size={23} />
-            </div>
-          </a>
-        ))}
-      </div>
-      {home.promo_title && <div className="home-promo-note"><span className="eyebrow dark-eyebrow">FROM THE JOURNAL</span><h3>{home.promo_title}</h3><p>{home.promo_body}</p></div>}
+              <div className="category-overlay">
+                <span>{String(index + 1).padStart(2, "0")}</span>
+                <h3>{category.name}</h3>
+                <ArrowUpRight size={23} />
+              </div>
+            </a>
+          ))}
+        </div>
+      ) : (
+        <p>No furniture collections available yet.</p>
+      )}
+
+      {home.promo_title && (
+        <div className="home-promo-note">
+          <span className="eyebrow dark-eyebrow">FROM THE JOURNAL</span>
+          <h3>{home.promo_title}</h3>
+          <p>{home.promo_body}</p>
+        </div>
+      )}
     </section>
   );
 }

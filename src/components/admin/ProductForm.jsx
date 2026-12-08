@@ -1,18 +1,22 @@
-import { useState } from "react";
+﻿import { useEffect, useState } from "react";
 import { productCategories } from "../../data/products";
-import { emptyProduct } from "../../services/productService";
+import { emptyProduct, getCategories } from "../../services/productService";
 import ProductImageUpload from "./ProductImageUpload";
 
 export default function ProductForm({ initialProduct = emptyProduct, onSubmit, onCancel, saving }) {
   const [product, setProduct] = useState({ availability: "in_stock", status: "draft", price_on_request: true, ...emptyProduct, ...initialProduct, images: initialProduct.images || [] });
+  const [categories, setCategories] = useState([]);
   const [files, setFiles] = useState([]);
+  useEffect(() => {
+    getCategories().then((rows) => setCategories(rows.filter((category) => category.is_active !== false))).catch(() => setCategories([]));
+  }, []);
   const update = (field, value) => setProduct((current) => ({ ...current, [field]: value }));
   const priceOnRequest = product.price_on_request ?? product.pricing_type !== "price";
   return <form className="admin-product-form" onSubmit={(event) => { event.preventDefault(); onSubmit({ ...product, price_on_request: priceOnRequest }, files); }}>
     <section className="admin-form-card"><span className="admin-eyebrow">PRODUCT INFORMATION</span><h2>Add New Furniture</h2><div className="admin-form-grid">
       <label>Product name<input required placeholder="Enter furniture name..." value={product.name} onChange={(event) => update("name", event.target.value)} /></label>
       <label>SKU<input placeholder="Enter product identifier..." value={product.sku} onChange={(event) => update("sku", event.target.value)} /></label>
-      <label>Category<select value={product.category_id || product.category || ""} onChange={(event) => update("category_id", event.target.value)}><option value="">Select category</option>{productCategories.filter((item) => item !== "All Furniture").map((category) => <option value={category} key={category}>{category}</option>)}</select></label>
+      <label>Category<select required value={product.category_id || ""} onChange={(event) => update("category_id", event.target.value)}><option value="">Select category</option>{categories.length ? categories.map((category) => <option value={category.id} key={category.id}>{category.name}</option>) : productCategories.filter((item) => item !== "All Furniture").map((category) => <option value={category} key={category}>{category}</option>)}</select></label>
       <label className="full">Description<textarea rows="5" value={product.description} onChange={(event) => update("description", event.target.value)} placeholder="Describe the furniture using confirmed details..." /></label>
       <label className="full">Specifications<textarea rows="4" value={product.specifications} onChange={(event) => update("specifications", event.target.value)} placeholder="Dimensions, materials, finishes and colour details..." /></label>
     </div></section>
@@ -23,3 +27,4 @@ export default function ProductForm({ initialProduct = emptyProduct, onSubmit, o
     <section className="admin-form-card admin-publish-card"><button type="button" className="admin-product-secondary" onClick={onCancel}>Cancel</button><button className="admin-product-primary" disabled={saving}>{saving ? "Saving..." : "Save product"}</button></section>
   </form>;
 }
+

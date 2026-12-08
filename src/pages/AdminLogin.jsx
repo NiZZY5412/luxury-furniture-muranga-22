@@ -20,7 +20,7 @@ export default function AdminLogin() {
     setError(""); setSubmitting(true);
     try {
       const { profile } = await login(email.trim(), password);
-      if (!profile || !["owner", "admin", "staff"].includes(profile.role)) {
+      if (!profile || !["owner", "admin", "sales_staff", "inventory_staff", "finance_staff"].includes(profile.role)) {
         await logout();
         throw new Error("You do not have permission to access the administrator dashboard.");
       }

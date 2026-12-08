@@ -50,3 +50,10 @@
 .admin-category-upload-empty p { margin: 0; font-size: 12px; }
 .admin-category-save { display: flex; justify-content: end; }
 @media (max-width: 760px) { .admin-category-header, .admin-category-card-head { align-items: stretch; flex-direction: column; } .admin-category-form-grid { grid-template-columns: 1fr; } .admin-category-form-grid .full { grid-column: auto; } .admin-category-grid { grid-template-columns: 1fr; } .admin-category-item { grid-template-columns: 68px 1fr; } .admin-category-image { width: 68px; height: 68px; } .admin-category-actions { grid-column: 2; } }
+.admin-category-quick-add { display: grid; gap: 9px; margin: 0 0 24px; padding: 17px; background: #1b2621; border: 1px solid #35463d; border-radius: 6px; }
+.admin-category-quick-add label { color: #d7e3d8; font-size: 12px; font-weight: 700; }
+.admin-category-quick-add > div { display: flex; gap: 10px; }
+.admin-category-quick-add input { flex: 1; min-width: 0; border: 1px solid #3b4d44; border-radius: 4px; padding: 12px 13px; background: #151e1c; color: #f3f1ea; font: inherit; outline: 0; }
+.admin-category-quick-add input:focus { border-color: #b9d3b9; box-shadow: 0 0 0 3px #b9d3b91a; }
+.admin-category-quick-add small { color: #84958a; font-size: 11px; }
+@media (max-width: 520px) { .admin-category-quick-add > div { align-items: stretch; flex-direction: column; } }

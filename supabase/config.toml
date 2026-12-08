@@ -1,8 +1,19 @@
 [functions.mpesa-stk-push]
-verify_jwt = false
+verify_jwt = true
 
 [functions.mpesa-callback]
 verify_jwt = false
 
 [functions.mpesa-query]
+verify_jwt = true
+
+[functions.daily-new-arrivals]
+enabled = true
 verify_jwt = false
+import_map = "./functions/daily-new-arrivals/deno.json"
+# Uncomment to specify a custom file path to the entrypoint.
+# Supported file extensions are: .ts, .js, .mjs, .jsx, .tsx
+entrypoint = "./functions/daily-new-arrivals/index.ts"
+# Specifies static files to be bundled with the function. Supports glob patterns.
+# For example, if you want to serve static HTML pages in your function:
+# static_files = [ "./functions/daily-new-arrivals/*.html" ]

@@ -30,35 +30,47 @@ export default function AdminFinance() {
     setLoading(true);
     setError("");
 
-    const results = await Promise.all([
-      supabase.from("payments")
-        .select("*")
-        .order("created_at", { ascending: false }),
+    try {
+      const results = await Promise.all([
+        supabase.from("payments")
+          .select("*")
+          .order("created_at", { ascending: false }),
 
-      supabase.from("expenses")
-        .select("*")
-        .order("expense_date", { ascending: false }),
+        supabase.from("expenses")
+          .select("*")
+          .order("expense_date", { ascending: false }),
 
-      supabase.from("orders")
-        .select("*")
-        .order("created_at", { ascending: false }),
-    ]);
+        supabase.from("orders")
+          .select("*")
+          .order("created_at", { ascending: false }),
+      ]);
 
-    const [paymentResult, expenseResult, orderResult] = results;
+      const [paymentResult, expenseResult, orderResult] = results;
 
-    setPayments(paymentResult.data || []);
-    setExpenses(expenseResult.data || []);
-    setOrders(orderResult.data || []);
+      setPayments(paymentResult.data || []);
+      setExpenses(expenseResult.data || []);
+      setOrders(orderResult.data || []);
 
-    const failures = results.filter((result) => result.error);
+      const failures = results
+        .map((result, index) => ({
+          name: ["payments", "expenses", "orders"][index],
+          error: result.error,
+        }))
+        .filter((result) => result.error);
 
-    if (failures.length) {
-      setError(
-        failures.map((result) => result.error.message).join(" | ")
-      );
+      if (failures.length) {
+        setError(
+          failures
+            .map((result) => `${result.name}: ${result.error.message}`)
+            .join(" | ")
+        );
+      }
+    } catch (loadError) {
+      console.error("Unable to load financial data:", loadError);
+      setError(loadError.message || "Unable to load financial data.");
+    } finally {
+      setLoading(false);
     }
-
-    setLoading(false);
   };
   useEffect(() => { load(); }, []);
   const now = new Date(); const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()); const startWeek = new Date(startToday); startWeek.setDate(startWeek.getDate() - 6); const startMonth = new Date(now.getFullYear(), now.getMonth(), 1); const startYear = new Date(now.getFullYear(), 0, 1);
@@ -95,7 +107,13 @@ function Overview({ metric, loading, payments, expenses, channelStats }) { const
   <div className="admin-finance-table-wrap">
     <table className="admin-finance-table">
       <thead><tr><th>Sales channel</th><th>Orders</th><th>Collected</th><th>Outstanding</th></tr></thead>
-      <tbody>{channelStats.map((item) => <tr key={item.channel}><td><strong>{label(item.channel)}</strong></td><td>{item.orderCount}</td><td>{money(item.collected)}</td><td>{money(item.outstanding)}</td></tr>)}</tbody>
+  <tbody>{channelStats.map((item) => <tr key={item.channel}><td>
+    <strong>
+      {(item.channel || "Other")
+        .replace(/_/g, " ")
+        .replace(/\b\w/g, (character) => character.toUpperCase())}
+    </strong>
+  </td><td>{item.orderCount}</td><td>{money(item.collected)}</td><td>{money(item.outstanding)}</td></tr>)}</tbody>
     </table>
   </div>
   <small className="admin-finance-note">Collections include confirmed payments linked to orders in each sales channel.</small>

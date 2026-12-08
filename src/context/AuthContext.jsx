@@ -4,16 +4,15 @@ import { supabase } from "../lib/supabase";
 const AuthContext = createContext(null);
 const ROLE_PERMISSIONS = {
   owner: ["*"],
-  admin: ["products", "categories", "orders", "customers", "communications", "delivery", "promotions", "content", "reviews"],
+  admin: ["products", "categories", "orders", "customers", "communications", "delivery", "promotions", "content", "reviews", "finance"],
   sales_staff: ["orders", "customers", "communications", "delivery"],
   inventory_staff: ["products", "categories", "inventory"],
   finance_staff: ["finance"],
-  staff: ["products", "orders", "customers"],
 };
 
 async function fetchProfile(user) {
   if (!user) return null;
-  const { data, error } = await supabase.from("profiles").select("id, full_name, role, is_active").eq("id", user.id).maybeSingle();
+  const { data, error } = await supabase.from("profiles").select("id, full_name, email, phone, role, is_active").eq("id", user.id).maybeSingle();
   if (error) throw error;
   return data;
 }
@@ -39,6 +38,7 @@ export function AuthProvider({ children }) {
       if (!mounted) return;
       setUser(session?.user ?? null);
       if (!session?.user) { setProfile(null); setLoading(false); }
+      else setTimeout(() => { fetchProfile(session.user).then((nextProfile) => { if (mounted) setProfile(nextProfile); }).catch(() => { if (mounted) setProfile(null); }); }, 0);
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);

@@ -118,9 +118,9 @@ function ProductEditor({ productId }) {
     const uploaded = [];
     for (const file of files) {
       const path = `${crypto.randomUUID()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "-")}`;
-      const { error: uploadError } = await supabase.storage.from("product-images").upload(path, file, { upsert: false, contentType: file.type });
+      const { error: uploadError } = await supabase.storage.from("furniture-images").upload(path, file, { upsert: false, contentType: file.type });
       if (uploadError) throw uploadError;
-      const { data } = supabase.storage.from("product-images").getPublicUrl(path);
+      const { data } = supabase.storage.from("furniture-images").getPublicUrl(path);
       uploaded.push(data.publicUrl);
     }
     return uploaded;
