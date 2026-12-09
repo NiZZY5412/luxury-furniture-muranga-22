@@ -1,0 +1,11 @@
+.brand-logo { display: block; width: 100%; height: auto; object-fit: contain; object-position: center; }
+.brand-logo--store { width: 52px; height: 52px; flex: 0 0 52px; border-radius: 50%; }
+.account-intro { text-align: center; align-items: center; }
+.account-intro > .brand-logo--account { order: 1; width: 132px; height: 132px; margin: 0 0 28px; border-radius: 50%; }
+.account-intro > span { order: 2; }
+.account-intro > h1 { order: 3; }
+.account-intro > p { order: 4; }
+.admin-brand-content { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.brand-logo--admin-login { width: 148px; height: 148px; margin: 0 auto 30px; border-radius: 50%; }
+.brand-logo--admin-sidebar { width: 48px; height: 48px; flex: 0 0 48px; border-radius: 50%; }
+@media (max-width: 760px) { .brand-logo--store { width: 42px; height: 42px; flex-basis: 42px; } .account-intro > .brand-logo--account { width: 112px; height: 112px; margin-bottom: 22px; } .brand-logo--admin-login { width: 112px; height: 112px; margin-bottom: 24px; } }

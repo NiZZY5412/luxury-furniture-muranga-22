@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
+import BrandLogo from "../components/BrandLogo";
 import "../styles/account.css";
 
 export default function Account() {
@@ -158,7 +159,7 @@ export default function Account() {
               <em>beautiful living.</em>
             </h1>
             <p>Your Luxury Furniture account is ready.</p>
-            <div className="account-mark">LF</div>
+            <BrandLogo className="brand-logo--account" />
           </div>
           <div className="account-form-panel">
             <h2>
@@ -210,7 +211,7 @@ export default function Account() {
               Enter the verification code sent to your email to activate your
               Luxury Furniture account.
             </p>
-            <div className="account-mark">LF</div>
+            <BrandLogo className="brand-logo--account" />
           </div>
           <div className="account-form-panel">
             <span className="account-eyebrow">EMAIL VERIFICATION</span>
@@ -287,7 +288,7 @@ export default function Account() {
             Save your favourite furniture, follow your enquiries and enjoy a
             more personal shopping experience.
           </p>
-          <div className="account-mark">LF</div>
+          <BrandLogo className="brand-logo--account" />
         </div>
         <div className="account-form-panel">
           <div className="account-tabs">

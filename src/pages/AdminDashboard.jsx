@@ -7,6 +7,7 @@ import {
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import "../styles/admin-dashboard.css";
+import BrandLogo from "../components/BrandLogo";
 
 const navigation = [
   { section: "OVERVIEW", label: "Dashboard", path: "/admin", icon: LayoutDashboard, end: true },
@@ -217,7 +218,7 @@ export default function AdminDashboard() {
   return <div className="admin-layout">
     {sidebarOpen && <button className="admin-sidebar-overlay" onClick={() => setSidebarOpen(false)} aria-label="Close navigation" />}
     <aside className={`admin-sidebar ${sidebarOpen ? "open" : ""}`}>
-      <div className="admin-sidebar-brand"><div className="admin-sidebar-logo"><span style={{ fontSize: "25px" }}>LF</span></div><div><h2>LUXURY FURNITURE</h2><span>MURANG&apos;A ADMIN</span></div><button className="admin-mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar"><X size={20} /></button></div>
+      <div className="admin-sidebar-brand"><div className="admin-sidebar-logo"><BrandLogo className="brand-logo--admin-sidebar" /></div><div><h2>LUXURY FURNITURE</h2><span>MURANG&apos;A ADMIN</span></div><button className="admin-mobile-close" onClick={() => setSidebarOpen(false)} aria-label="Close sidebar"><X size={20} /></button></div>
       <div className="admin-sidebar-section"><nav className="admin-navigation">{[...new Set(navigation.map((item) => item.section))].map((section) => <div className="admin-nav-group" key={section}><span className="admin-nav-heading">{section}</span>{navigation.filter((item) => item.section === section && (!item.permission || can(item.permission))).map((item) => { const Icon = item.icon; return item.available === false ? <div className="admin-nav-link disabled" key={item.path} title="This module is coming soon"><Icon size={18} /><span>{item.label}</span><small>SOON</small></div> : <AdminNavLink key={item.path} to={item.path} end={item.end} className={({ isActive }) => `admin-nav-link ${isActive ? "active" : ""}`} onClick={() => setSidebarOpen(false)}><Icon size={18} /><span>{item.label}</span></AdminNavLink>; })}</div>)}</nav></div>
       <div className="admin-sidebar-bottom"><div className="admin-security-label">◈ <span>Secure Administration</span></div><button className="admin-logout-button" onClick={handleLogout}><LogOut size={18} /> Sign Out</button></div>
     </aside>

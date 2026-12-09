@@ -35,6 +35,7 @@ import { CartProvider, useCart } from "./context/CartContext";
 import { WishlistProvider, useWishlist } from "./context/WishlistContext";
 import { useSiteContent } from "./context/SiteContentContext";
 import { whatsappLink } from "./config/business";
+import BrandLogo from "./components/BrandLogo";
 
 const makeIcon = (symbol) => function Icon({ size = 24 }) {
   return (
@@ -91,7 +92,7 @@ function Navbar({ cartCount, wishlistCount }) {
   return (
     <header className="navbar">
       <a href="/" className="brand">
-        <span className="brand-mark">LF</span>
+        <BrandLogo className="brand-logo--store" />
         <span className="brand-text">
           LUXURY FURNITURE
           <small>MURANG'A</small>
@@ -340,7 +341,7 @@ function Footer() {
       <div className="footer-main">
         <div>
           <a href="/" className="brand footer-brand">
-            <span className="brand-mark">LF</span>
+            <BrandLogo className="brand-logo--store" />
             <span className="brand-text">
               LUXURY FURNITURE
               <small>MURANG'A</small>

@@ -39,15 +39,19 @@
 .admin-brand-content {
   position: relative;
   z-index: 2;
-  max-width: 500px;
+  max-width: 700px;
   width: 100%;
 }
 
 .admin-brand-label {
-  color: #A4BFA0;
-  font-size: 11px;
-  letter-spacing: 5px;
+  display: block;
+  color: #FFD76A;
+  font-size: clamp(32px, 4.8vw, 52px);
+  letter-spacing: clamp(2px, .5vw, 6px);
   font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+  text-shadow: 0 2px 16px rgba(255, 215, 106, .35);
 }
 
 .admin-brand-content h1 {

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import BrandLogo from "../components/BrandLogo";
 import "../styles/admin-auth.css";
 
 export default function AdminLogin() {
@@ -33,6 +34,7 @@ export default function AdminLogin() {
   return (
     <main className="admin-auth-page">
       <section className="admin-auth-brand"><div className="admin-brand-content">
+        <BrandLogo className="brand-logo--admin-login" />
         <span className="admin-brand-label">LUXURY FURNITURE</span>
         <h1>MURANG&apos;A<span>ADMINISTRATION</span></h1>
         <div className="admin-brand-divider" />

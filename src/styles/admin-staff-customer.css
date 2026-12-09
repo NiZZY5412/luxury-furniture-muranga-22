@@ -1,0 +1,2 @@
+.staff-customer-toggle { border: 1px solid #41574a; border-radius: 99px; padding: 6px 8px; background: transparent; color: #c8d8cb; cursor: pointer; font-size: 10px; white-space: nowrap; }
+.staff-customer-toggle.selected { border-color: #e6b85c; background: #3c321b; color: #f0d18b; }
