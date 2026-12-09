@@ -1,0 +1,65 @@
+.contact-error { color: #a33a32; margin: 12px 0; }
+.contact-submit-button:disabled, .account-submit:disabled { opacity: .65; cursor: wait; }
+.communications-shell { max-width: 1240px; margin: 0 auto; padding: 42px 24px 80px; color: #172b35; }
+.communications-header, .communications-section-head, .conversation-header, .my-enquiries-heading { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
+.communications-header { margin-bottom: 28px; }
+.communications-header h1, .conversation-header h2, .communications-section-head h2, .template-panel h2, .my-enquiries h2 { margin: 6px 0; color: #172b35; }
+.communications-header p, .conversation-header p { color: #64747a; margin: 0; }
+.communications-tabs { display: flex; gap: 8px; border-bottom: 1px solid #d9cbb5; margin-bottom: 20px; }
+.communications-tabs button { border: 0; background: transparent; padding: 12px 18px; color: #65747a; cursor: pointer; }
+.communications-tabs button.active { color: #9d6d1e; border-bottom: 2px solid #b98a3c; }
+.communications-layout { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 18px; min-height: 620px; }
+.communications-inbox, .conversation-panel, .template-panel, .my-enquiries { background: #fffdf9; border: 1px solid #e0d4c1; border-radius: 14px; box-shadow: 0 12px 30px rgba(37,43,42,.06); }
+.communications-inbox { padding: 18px; }
+.communications-section-head select, .conversation-header select, .reply-actions select { border: 1px solid #d3c4ad; border-radius: 7px; padding: 8px; background: #fff; color: #263b43; }
+.enquiry-list-item { width: 100%; text-align: left; display: block; padding: 15px 12px; margin-top: 8px; border: 1px solid transparent; border-radius: 9px; background: #f8f3eb; color: #53656b; cursor: pointer; }
+.enquiry-list-item:hover, .enquiry-list-item.selected { border-color: #b98a3c; background: #f1e6d4; }
+.enquiry-list-top { display: flex; justify-content: space-between; gap: 8px; color: #1f333a; }
+.enquiry-list-item span:not(.enquiry-list-top), .enquiry-list-item small { display: block; margin-top: 5px; font-size: 12px; }
+.enquiry-list-item b { border-radius: 20px; background: #b98a3c; color: #fff; padding: 2px 7px; }
+.communications-empty { color: #79858a; padding: 28px 10px; text-align: center; }
+.conversation-panel { padding: 24px; display: flex; flex-direction: column; }
+.conversation-header { border-bottom: 1px solid #e3d8c8; padding-bottom: 18px; }
+.message-history, .my-enquiry-messages { display: flex; flex-direction: column; gap: 12px; padding: 22px 0; overflow-y: auto; flex: 1; }
+.message-bubble { max-width: 76%; border-radius: 12px; padding: 12px 15px; }
+.message-bubble p { margin: 0 0 7px; white-space: pre-wrap; line-height: 1.5; }
+.message-bubble small { color: #6a7779; font-size: 11px; }
+.message-bubble.customer { align-self: flex-start; background: #f0e7d9; }
+.message-bubble.admin { align-self: flex-end; background: #e0eee8; }
+.conversation-reply textarea, .template-form textarea, .my-enquiry-conversation textarea { width: 100%; resize: vertical; border: 1px solid #d3c4ad; border-radius: 8px; padding: 12px; font: inherit; box-sizing: border-box; }
+.reply-actions { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; }
+.template-panel { padding: 24px; }
+.template-form { display: grid; gap: 12px; max-width: 620px; padding: 18px 0; }
+.template-form label { display: grid; gap: 6px; color: #52646a; }
+.template-form input { border: 1px solid #d3c4ad; border-radius: 8px; padding: 11px; }
+.template-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; margin-top: 20px; }
+.template-card { background: #f8f3eb; padding: 16px; border-radius: 10px; }
+.template-card > div { display: flex; justify-content: space-between; align-items: center; }
+.template-card h3 { margin: 0; color: #263b43; }
+.template-card p { color: #65747a; line-height: 1.5; }
+.template-card button { border: 0; background: transparent; color: #9d4c3a; cursor: pointer; }
+.communications-note { color: #718085; font-size: 13px; }
+.my-enquiries { margin-top: 28px; padding: 20px; grid-column: 1 / -1; }
+.my-enquiries-heading > span { color: #7b8584; font-size: 13px; }
+.my-enquiries-layout { display: grid; grid-template-columns: 240px 1fr; gap: 16px; margin-top: 15px; }
+.my-enquiry-list { display: flex; flex-direction: column; gap: 7px; }
+.my-enquiry-list button { border: 1px solid transparent; border-radius: 8px; padding: 11px; background: #f8f3eb; text-align: left; cursor: pointer; color: #596a70; }
+.my-enquiry-list button.selected { border-color: #b98a3c; background: #f1e6d4; }
+.my-enquiry-list strong, .my-enquiry-list span, .my-enquiry-list small { display: block; margin-bottom: 4px; }
+.my-enquiry-list strong { color: #263b43; }
+.my-enquiry-list span, .my-enquiry-list small { font-size: 12px; }
+.my-enquiry-conversation { border: 1px solid #e3d8c8; border-radius: 9px; padding: 15px; min-height: 250px; display: flex; flex-direction: column; }
+.my-enquiry-conversation-head { display: flex; justify-content: space-between; gap: 10px; }
+.my-enquiry-conversation-head h3 { margin: 0; color: #263b43; }
+.my-enquiry-conversation-head span { color: #9d6d1e; font-size: 13px; }
+.my-enquiry-conversation form { margin-top: auto; }
+.my-enquiries-empty { color: #7b8584; text-align: center; padding: 30px 10px; }
+@media (max-width: 760px) {
+  .communications-shell { padding: 24px 14px 50px; }
+  .communications-header, .conversation-header, .communications-section-head { flex-direction: column; }
+  .communications-layout, .my-enquiries-layout { grid-template-columns: 1fr; }
+  .communications-inbox { min-height: 0; }
+  .message-bubble { max-width: 90%; }
+  .reply-actions { align-items: stretch; flex-direction: column; }
+  .reply-actions select, .reply-actions button { width: 100%; }
+}

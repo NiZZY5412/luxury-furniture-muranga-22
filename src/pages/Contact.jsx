@@ -1,17 +1,41 @@
 import { useState } from "react";
 import { STORE_EMAIL } from "../config/business";
+import { useAuth } from "../context/AuthContext";
+import { supabase } from "../lib/supabase";
 import "../styles/contact.css";
+import "../styles/messaging.css";
 
 const BUSINESS_PHONE = "+254 703 905971";
 const BUSINESS_EMAIL = STORE_EMAIL;
 
 export default function Contact() {
+  const { user, profile } = useAuth();
   const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   const [form, setForm] = useState({ name: "", email: "", phone: "", subject: "", message: "" });
 
   const update = (event) => {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
     setSubmitted(false);
+    setError("");
+  };
+
+  const submitEnquiry = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    try {
+      if (user && profile?.is_active === false) throw new Error("Your account is inactive and cannot send enquiries.");
+      const { error: enquiryError } = await supabase.rpc("create_customer_enquiry", {
+        p_name: form.name.trim(), p_email: form.email.trim(), p_phone: form.phone.trim() || null,
+        p_subject: form.subject.trim(), p_body: form.message.trim(),
+      });
+      if (enquiryError) throw enquiryError;
+      setSubmitted(true);
+    } catch (submitError) {
+      setError(submitError.message || "Unable to send your enquiry. Please try again.");
+    } finally { setBusy(false); }
   };
 
   const contactDetails = [
@@ -50,8 +74,8 @@ export default function Contact() {
           {submitted ? (
             <div className="contact-success">
               <div className="contact-success-icon">✓</div>
-              <h2>Message Prepared</h2>
-              <p>Your message has been captured in this temporary preview. It has not been transmitted.</p>
+              <h2>Enquiry Sent</h2>
+              <p>Your enquiry has been sent to our team. You can continue the conversation from My Enquiries after signing in.</p>
               <button type="button" onClick={() => { setForm({ name: "", email: "", phone: "", subject: "", message: "" }); setSubmitted(false); }}>
                 Write Another Message
               </button>
@@ -61,7 +85,7 @@ export default function Contact() {
               <span className="contact-eyebrow">SEND US A MESSAGE</span>
               <h2>Contact Form</h2>
               <p className="contact-form-intro">Complete the details below and tell us how we can assist you.</p>
-              <form onSubmit={(event) => { event.preventDefault(); setSubmitted(true); }}>
+              <form onSubmit={submitEnquiry}>
                 <div className="contact-form-row">
                   <Field label="Full Name *" name="name" value={form.name} onChange={update} placeholder="Your name" required />
                   <Field label="Phone Number" name="phone" value={form.phone} onChange={update} placeholder="Your phone number" />
@@ -69,8 +93,9 @@ export default function Contact() {
                 <Field label="Email Address *" name="email" type="email" value={form.email} onChange={update} placeholder="Your email address" required />
                 <Field label="Subject *" name="subject" value={form.subject} onChange={update} placeholder="What is your enquiry about?" required />
                 <Field label="Your Message *" name="message" value={form.message} onChange={update} placeholder="Write your message here..." textarea required />
-                <button type="submit" className="contact-submit-button">Prepare Message →</button>
-                <p className="contact-privacy-note">A connected sending service is required before this message can be transmitted.</p>
+                {error && <p className="contact-error" role="alert">{error}</p>}
+                <button type="submit" className="contact-submit-button" disabled={busy}>{busy ? "Sending..." : "Send Enquiry →"}</button>
+                <p className="contact-privacy-note">Your message is securely stored for our team and kept with your account when you are signed in.</p>
               </form>
             </>
           )}

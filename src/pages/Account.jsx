@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
 import BrandLogo from "../components/BrandLogo";
+import MyEnquiries from "../components/MyEnquiries";
 import "../styles/account.css";
 
 export default function Account() {
@@ -190,6 +191,7 @@ export default function Account() {
               Log Out
             </button>
             {error && <p role="alert">{error}</p>}
+            <MyEnquiries />
           </div>
         </section>
       </main>
