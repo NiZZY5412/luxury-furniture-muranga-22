@@ -8,7 +8,6 @@ import {
   startMpesaPayment,
   queryMpesaPayment,
 } from "../services/paymentService";
-import { validateCheckoutCustomer } from "../lib/validation";
 import "../styles/checkout.css";
 
 const formatPrice = (value) =>
@@ -93,12 +92,6 @@ export default function Checkout() {
     event.preventDefault();
 
     if (!items.length) return;
-
-    const validationError = validateCheckoutCustomer(customer);
-    if (validationError) {
-      setError(validationError);
-      return;
-    }
 
     setSubmitting(true);
     setError("");
@@ -455,9 +448,6 @@ export default function Checkout() {
                   onChange={handleChange}
                   placeholder="Enter your full name"
                   required
-                  minLength="2"
-                  maxLength="80"
-                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ .'-]{2,80}"
                 />
 
                 <Field
@@ -468,8 +458,6 @@ export default function Checkout() {
                   onChange={handleChange}
                   placeholder="0712 345 678"
                   required
-                  pattern="[0-9+\- ]{9,20}"
-                  maxLength="20"
                 />
 
                 <Field
@@ -479,7 +467,6 @@ export default function Checkout() {
                   value={customer.email}
                   onChange={handleChange}
                   placeholder="Enter your email"
-                  maxLength="160"
                 />
               </section>
 
@@ -499,8 +486,6 @@ export default function Checkout() {
                   onChange={handleChange}
                   placeholder="Enter your county"
                   required
-                  minLength="2"
-                  maxLength="80"
                 />
 
                 <Field
@@ -510,8 +495,6 @@ export default function Checkout() {
                   onChange={handleChange}
                   placeholder="Enter your town or area"
                   required
-                  minLength="2"
-                  maxLength="100"
                 />
 
                 <Field
@@ -522,8 +505,6 @@ export default function Checkout() {
                   placeholder="Enter your estate, street, building or delivery location"
                   required
                   textarea
-                  minLength="5"
-                  maxLength="240"
                 />
 
                 <Field
@@ -533,7 +514,6 @@ export default function Checkout() {
                   onChange={handleChange}
                   placeholder="Any additional information for delivery?"
                   textarea
-                  maxLength="500"
                 />
               </section>
 

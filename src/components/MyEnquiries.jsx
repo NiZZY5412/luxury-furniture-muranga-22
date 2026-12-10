@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
-import { validateText } from "../lib/validation";
 
 const statusLabel = (status) => status.replace("_", " ").replace(/^./, (letter) => letter.toUpperCase());
 
@@ -60,8 +59,6 @@ export default function MyEnquiries() {
   const send = async (event) => {
     event.preventDefault();
     if (!selected || !reply.trim() || profile?.is_active === false) return;
-    const validationError = validateText(reply, "Reply", { min: 1, max: 2000 });
-    if (validationError) { setError(validationError); return; }
     setBusy(true); setError("");
     const { error: sendError } = await supabase.rpc("send_customer_enquiry_message", { p_enquiry_id: selected.id, p_body: reply.trim() });
     if (sendError) setError(sendError.message); else { setReply(""); await open(selected); await load(); }

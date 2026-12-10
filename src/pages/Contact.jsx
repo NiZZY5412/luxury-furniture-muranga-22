@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 import { STORE_EMAIL } from "../config/business";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
-import { validateEnquiry } from "../lib/validation";
 import "../styles/contact.css";
 import "../styles/messaging.css";
 
@@ -34,8 +33,6 @@ export default function Contact() {
 
   const submitEnquiry = async (event) => {
     event.preventDefault();
-    const validationError = validateEnquiry(form);
-    if (validationError) { setError(validationError); return; }
     setBusy(true);
     setError("");
     try {
@@ -100,12 +97,12 @@ export default function Contact() {
               <p className="contact-form-intro">Complete the details below and tell us how we can assist you.</p>
               <form onSubmit={submitEnquiry}>
                 <div className="contact-form-row">
-                  <Field label="Full Name *" name="name" value={form.name} onChange={update} placeholder="Your name" required minLength="2" maxLength="80" pattern="[A-Za-zÀ-ÖØ-öø-ÿ .'-]{2,80}" />
-                  <Field label="Phone Number" name="phone" value={form.phone} onChange={update} placeholder="Your phone number" maxLength="20" pattern="[0-9+\- ]{9,20}" />
+                  <Field label="Full Name *" name="name" value={form.name} onChange={update} placeholder="Your name" required />
+                  <Field label="Phone Number" name="phone" value={form.phone} onChange={update} placeholder="Your phone number" />
                 </div>
-                <Field label="Email Address *" name="email" type="email" value={form.email} onChange={update} placeholder="Your email address" required maxLength="160" />
-                <Field label="Subject *" name="subject" value={form.subject} onChange={update} placeholder="What is your enquiry about?" required minLength="3" maxLength="140" />
-                <Field label="Your Message *" name="message" value={form.message} onChange={update} placeholder="Write your message here..." textarea required minLength="10" maxLength="2000" />
+                <Field label="Email Address *" name="email" type="email" value={form.email} onChange={update} placeholder="Your email address" required />
+                <Field label="Subject *" name="subject" value={form.subject} onChange={update} placeholder="What is your enquiry about?" required />
+                <Field label="Your Message *" name="message" value={form.message} onChange={update} placeholder="Write your message here..." textarea required />
                 {error && <p className="contact-error" role="alert">{error}</p>}
                 <button type="submit" className="contact-submit-button" disabled={busy}>{busy ? "Sending..." : "Send Enquiry →"}</button>
                 <p className="contact-privacy-note">Your message is securely stored for our team and kept with your account when you are signed in.</p>

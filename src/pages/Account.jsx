@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
-import { isValidKenyanPhone, validateEmail, validateText } from "../lib/validation";
 import BrandLogo from "../components/BrandLogo";
 import MyEnquiries from "../components/MyEnquiries";
 import "../styles/account.css";
@@ -24,6 +23,9 @@ export default function Account() {
   const [otp, setOtp] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [recoveryMode, setRecoveryMode] = useState(() => (
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("reset") === "1"
   ));
@@ -40,18 +42,6 @@ export default function Account() {
   const handleSubmit = async (event) => {
     event.preventDefault();
     const email = form.email.trim();
-    if (!validateEmail(email)) { setError("Enter a valid email address."); return; }
-    if (mode === "reset") {
-      if (email.length > 160) { setError("Email address is too long."); return; }
-    } else if (mode === "signup") {
-      const nameError = validateText(form.name, "Full name", { min: 2, max: 80 });
-      if (nameError) { setError(nameError); return; }
-      if (form.phone.trim() && !isValidKenyanPhone(form.phone)) { setError("Enter a valid Kenyan phone number or leave the phone field empty."); return; }
-      if (form.password.length < 6 || form.password.length > 72) { setError("Password must be between 6 and 72 characters."); return; }
-    } else if (form.password.length < 1) {
-      setError("Enter your password.");
-      return;
-    }
     setBusy(true);
     setError("");
     setMessage("");
@@ -204,8 +194,8 @@ export default function Account() {
               <h2>Reset your password.</h2>
               <p className="account-form-copy">Use a strong password you have not used elsewhere.</p>
               <form onSubmit={updatePassword}>
-                <label>New password<input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" minLength="6" required /></label>
-                <label>Confirm new password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength="6" required /></label>
+                <label>New password<div className="account-password-field"><input type={showNewPassword ? "text" : "password"} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" required /><button type="button" className="account-password-toggle" aria-label={showNewPassword ? "Hide new password" : "Show new password"} aria-pressed={showNewPassword} onClick={() => setShowNewPassword((visible) => !visible)}>{showNewPassword ? "Hide" : "Show"}</button></div></label>
+                <label>Confirm new password<div className="account-password-field"><input type={showConfirmPassword ? "text" : "password"} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" required /><button type="button" className="account-password-toggle" aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"} aria-pressed={showConfirmPassword} onClick={() => setShowConfirmPassword((visible) => !visible)}>{showConfirmPassword ? "Hide" : "Show"}</button></div></label>
                 {error && <p role="alert" className="account-error">{error}</p>}
                 <button type="submit" className="account-submit" disabled={busy}>{busy ? "Updating..." : "Update Password"}<span>â†’</span></button>
               </form>
@@ -304,9 +294,6 @@ export default function Account() {
                   }}
                   placeholder="000000"
                   required
-                  minLength="2"
-                  maxLength="80"
-                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ .'\-]{2,80}"
                 />
               </label>
               {error && <p role="alert" className="account-error">{error}</p>}
@@ -421,8 +408,6 @@ export default function Account() {
                   value={form.phone}
                   onChange={update}
                   placeholder="+254 700 000000"
-                  maxLength="20"
-                  pattern="[0-9+\- ]{9,20}"
                 />
               </label>
             )}
@@ -436,22 +421,22 @@ export default function Account() {
                 onChange={update}
                 placeholder="you@example.com"
                 required
-                maxLength="160"
               />
             </label>
             {mode !== "reset" && <label>
               Password
-              <input
-                name="password"
-                type="password"
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                value={form.password}
-                onChange={update}
-                placeholder="Enter your password"
-                required
-                minLength="6"
-                maxLength="72"
-              />
+              <div className="account-password-field">
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete={mode === "login" ? "current-password" : "new-password"}
+                  value={form.password}
+                  onChange={update}
+                  placeholder="Enter your password"
+                  required
+                />
+                <button type="button" className="account-password-toggle" aria-label={showPassword ? "Hide password" : "Show password"} aria-pressed={showPassword} onClick={() => setShowPassword((visible) => !visible)}>{showPassword ? "Hide" : "Show"}</button>
+              </div>
             </label>}
             {mode === "login" && (
               <label className="account-save-password">
