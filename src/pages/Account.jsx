@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
 import { supabase } from "../lib/supabase";
+import { isValidKenyanPhone, validateEmail, validateText } from "../lib/validation";
 import BrandLogo from "../components/BrandLogo";
 import MyEnquiries from "../components/MyEnquiries";
 import "../styles/account.css";
@@ -21,6 +22,11 @@ export default function Account() {
   const [otpStep, setOtpStep] = useState(false);
   const [verificationEmail, setVerificationEmail] = useState("");
   const [otp, setOtp] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [recoveryMode, setRecoveryMode] = useState(() => (
+    typeof window !== "undefined" && new URLSearchParams(window.location.search).get("reset") === "1"
+  ));
 
   const update = (event) => {
     setForm((current) => ({
@@ -33,15 +39,32 @@ export default function Account() {
 
   const handleSubmit = async (event) => {
     event.preventDefault();
+    const email = form.email.trim();
+    if (!validateEmail(email)) { setError("Enter a valid email address."); return; }
+    if (mode === "reset") {
+      if (email.length > 160) { setError("Email address is too long."); return; }
+    } else if (mode === "signup") {
+      const nameError = validateText(form.name, "Full name", { min: 2, max: 80 });
+      if (nameError) { setError(nameError); return; }
+      if (form.phone.trim() && !isValidKenyanPhone(form.phone)) { setError("Enter a valid Kenyan phone number or leave the phone field empty."); return; }
+      if (form.password.length < 6 || form.password.length > 72) { setError("Password must be between 6 and 72 characters."); return; }
+    } else if (form.password.length < 1) {
+      setError("Enter your password.");
+      return;
+    }
     setBusy(true);
     setError("");
     setMessage("");
 
     try {
-      if (mode === "signup") {
+      if (mode === "reset") {
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: `${window.location.origin}/account?reset=1`,
+        });
+        if (resetError) throw resetError;
+        setMessage(`If an account exists for ${email}, a password reset link has been sent.`);
+      } else if (mode === "signup") {
         const fullName = form.name.trim();
-        const email = form.email.trim();
-
         if (!fullName) throw new Error("Please enter your full name.");
 
         const { data, error: signupError } = await supabase.auth.signUp({
@@ -148,7 +171,50 @@ export default function Account() {
     );
   }
 
+  const updatePassword = async (event) => {
+    event.preventDefault();
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      if (newPassword.length < 6) throw new Error("Your new password must be at least 6 characters.");
+      if (newPassword !== confirmPassword) throw new Error("The passwords do not match.");
+      const { error: updateError } = await supabase.auth.updateUser({ password: newPassword });
+      if (updateError) throw updateError;
+      setNewPassword("");
+      setConfirmPassword("");
+      setRecoveryMode(false);
+      window.history.replaceState({}, "", "/account");
+      setMessage("Your password has been updated successfully.");
+    } catch (updateError) {
+      setError(updateError.message || "Unable to update your password. Please request a new link.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
   if (user) {
+    if (recoveryMode) {
+      return (
+        <main className="account-page">
+          <section className="account-card">
+            <div className="account-intro"><span>SECURE YOUR ACCOUNT</span><h1>Choose a new<br /><em>password.</em></h1><p>Set a new password for your Luxury Furniture account.</p><BrandLogo className="brand-logo--account" /></div>
+            <div className="account-form-panel">
+              <span className="account-eyebrow">PASSWORD RECOVERY</span>
+              <h2>Reset your password.</h2>
+              <p className="account-form-copy">Use a strong password you have not used elsewhere.</p>
+              <form onSubmit={updatePassword}>
+                <label>New password<input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)} autoComplete="new-password" minLength="6" required /></label>
+                <label>Confirm new password<input type="password" value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} autoComplete="new-password" minLength="6" required /></label>
+                {error && <p role="alert" className="account-error">{error}</p>}
+                <button type="submit" className="account-submit" disabled={busy}>{busy ? "Updating..." : "Update Password"}<span>â†’</span></button>
+              </form>
+              <button type="button" className="account-link-button" onClick={() => { setRecoveryMode(false); window.history.replaceState({}, "", "/account"); }}>Cancel</button>
+            </div>
+          </section>
+        </main>
+      );
+    }
     return (
       <main className="account-page">
         <section className="account-card">
@@ -191,7 +257,7 @@ export default function Account() {
               Log Out
             </button>
             {error && <p role="alert">{error}</p>}
-            <MyEnquiries />
+            <div id="my-enquiries"><MyEnquiries /></div>
           </div>
         </section>
       </main>
@@ -238,6 +304,9 @@ export default function Account() {
                   }}
                   placeholder="000000"
                   required
+                  minLength="2"
+                  maxLength="80"
+                  pattern="[A-Za-zÀ-ÖØ-öø-ÿ .'\-]{2,80}"
                 />
               </label>
               {error && <p role="alert" className="account-error">{error}</p>}
@@ -293,7 +362,7 @@ export default function Account() {
           <BrandLogo className="brand-logo--account" />
         </div>
         <div className="account-form-panel">
-          <div className="account-tabs">
+          {mode !== "reset" && <div className="account-tabs">
             <button
               type="button"
               className={mode === "login" ? "active" : ""}
@@ -316,18 +385,20 @@ export default function Account() {
             >
               Create Account
             </button>
-          </div>
+          </div>}
           <form onSubmit={handleSubmit}>
             <span className="account-eyebrow">
-              {mode === "login" ? "RETURNING CUSTOMER" : "NEW CUSTOMER"}
+              {mode === "login" ? "RETURNING CUSTOMER" : mode === "reset" ? "PASSWORD RECOVERY" : "NEW CUSTOMER"}
             </span>
             <h2>
-              {mode === "login" ? "Welcome back." : "Create your account."}
+              {mode === "login" ? "Welcome back." : mode === "reset" ? "Forgot your password?" : "Create your account."}
             </h2>
             <p className="account-form-copy">
               {mode === "login"
                 ? "Log in to continue your furniture journey."
-                : "Join us and keep everything you love in one place."}
+                : mode === "reset"
+                  ? "Enter your email and we will send you a secure password reset link."
+                  : "Join us and keep everything you love in one place."}
             </p>
             {mode === "signup" && (
               <label>
@@ -350,6 +421,8 @@ export default function Account() {
                   value={form.phone}
                   onChange={update}
                   placeholder="+254 700 000000"
+                  maxLength="20"
+                  pattern="[0-9+\- ]{9,20}"
                 />
               </label>
             )}
@@ -363,9 +436,10 @@ export default function Account() {
                 onChange={update}
                 placeholder="you@example.com"
                 required
+                maxLength="160"
               />
             </label>
-            <label>
+            {mode !== "reset" && <label>
               Password
               <input
                 name="password"
@@ -376,8 +450,9 @@ export default function Account() {
                 placeholder="Enter your password"
                 required
                 minLength="6"
+                maxLength="72"
               />
-            </label>
+            </label>}
             {mode === "login" && (
               <label className="account-save-password">
                 <input
@@ -395,9 +470,13 @@ export default function Account() {
                 ? "Please wait..."
                 : mode === "login"
                   ? "Log In"
-                  : "Create Account"}
+                  : mode === "reset"
+                    ? "Send Reset Link"
+                    : "Create Account"}
               <span>→</span>
             </button>
+            {mode === "login" && <button type="button" className="account-link-button" onClick={() => { setMode("reset"); setError(""); setMessage(""); }}>Forgot password?</button>}
+            {mode === "reset" && <button type="button" className="account-link-button" onClick={() => { setMode("login"); setError(""); setMessage(""); }}>Back to login</button>}
             <p className="account-note">
               Your account is securely managed by Supabase.
             </p>

@@ -301,6 +301,27 @@
   margin-bottom: 18px;
 }
 
+.admin-auth-success {
+  margin: 12px 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(80, 132, 102, .35);
+  border-radius: 8px;
+  color: #24583c;
+  background: #eaf5ed;
+  font-size: 14px;
+}
+
+.admin-auth-link-button {
+  display: block;
+  margin: 16px auto 0;
+  border: 0;
+  background: transparent;
+  color: #9d6d1e;
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
 /* =========================================
    SECURITY MESSAGE
 ========================================= */

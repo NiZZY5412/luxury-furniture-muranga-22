@@ -17,3 +17,5 @@ supabase/.temp/
 node_modules/
 dist/
 .vercel/
+# Local M-Pesa backups
+mpesa-backup/

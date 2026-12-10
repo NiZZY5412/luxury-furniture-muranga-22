@@ -172,8 +172,12 @@ html, body {
   white-space: nowrap;
 }
 
-.account-nav-link:hover {
-  color: #ffffff;
+.account-nav-link:hover,
+.account-nav-link:focus-visible,
+.account-nav-link:active {
+  color: #d946ef;
+  font-weight: 700;
+  text-shadow: 0 0 12px rgba(217, 70, 239, .35);
 }
 
 /* Brighter, clearer storefront branding */

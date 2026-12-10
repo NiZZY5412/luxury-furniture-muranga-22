@@ -7,6 +7,7 @@ import Checkout from "./pages/Checkout";
 import Wishlist from "./pages/Wishlist";
 import AboutPage from "./pages/About";
 import Contact from "./pages/Contact";
+import CustomerMessages from "./pages/CustomerMessages";
 import FAQ from "./pages/FAQ";
 import Shipping from "./pages/Shipping";
 import Returns from "./pages/Returns";
@@ -33,6 +34,8 @@ import { getStorefrontCategories, getStorefrontProducts } from "./services/produ
 import AdminRoute from "./components/AdminRoute";
 import { CartProvider, useCart } from "./context/CartContext";
 import { WishlistProvider, useWishlist } from "./context/WishlistContext";
+import { useAuth } from "./context/AuthContext";
+import { supabase } from "./lib/supabase";
 import { useSiteContent } from "./context/SiteContentContext";
 import { whatsappLink } from "./config/business";
 import BrandLogo from "./components/BrandLogo";
@@ -55,6 +58,8 @@ const Search = makeIcon("⌕");
 const ArrowUpRight = makeIcon("↗");
 const ArrowRight = makeIcon("→");
 const Heart = makeIcon("♡");
+
+const MessageCircle = makeIcon("✉");
 
 function useStorefrontCategories() {
   const [categories, setCategories] = useState([]);
@@ -79,9 +84,28 @@ function useStorefrontCategories() {
 }
 
 function Navbar({ cartCount, wishlistCount }) {
+  const { user, profile } = useAuth();
+  const [messageCount, setMessageCount] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  useEffect(() => {
+    let mounted = true;
+    const loadMessageCount = async () => {
+      if (!user || profile?.is_active === false) { if (mounted) setMessageCount(0); return; }
+      const { count, error } = await supabase.from("enquiry_messages").select("id", { count: "exact", head: true }).eq("sender_type", "admin").is("read_at", null);
+      if (!error && mounted) setMessageCount(count || 0);
+    };
+    loadMessageCount();
+    const refresh = () => loadMessageCount();
+    window.addEventListener("focus", refresh);
+    const interval = window.setInterval(loadMessageCount, 15000);
+    const channel = user ? supabase.channel(`navbar-messages-${user.id}`).on("postgres_changes", { event: "INSERT", schema: "public", table: "enquiry_messages" }, (payload) => {
+      if (payload.new?.sender_type === "admin") loadMessageCount();
+    }).subscribe() : null;
+    return () => { mounted = false; window.removeEventListener("focus", refresh); window.clearInterval(interval); if (channel) supabase.removeChannel(channel); };
+  }, [user, profile?.is_active]);
 
   const submitSearch = (event) => {
     event.preventDefault();
@@ -126,10 +150,15 @@ function Navbar({ cartCount, wishlistCount }) {
         )}
         <a href="/account" className="account-nav-link">Account</a>
 
-        <a href="/wishlist" className="wishlist-nav-button" aria-label="My wishlist"><Heart size={20} /><span className="wishlist-nav-count">{wishlistCount}</span></a>
-        <a href="/cart" className="cart-button" aria-label="Shopping bag">
-          <ShoppingBag size={20} />
+        <a href="/wishlist" className="wishlist-nav-button" aria-label="Add to Wishlist"><Heart size={22} /><span className="nav-action-divider" /><span className="nav-action-label">Add to Wishlist</span><span className="wishlist-nav-count">{wishlistCount}</span></a>
+        <a href="/cart" className="cart-button" aria-label="Add to Cart">
+          <ShoppingBag size={22} /><span className="nav-action-divider" /><span className="nav-action-label">Add to Cart</span>
           <span className="cart-count">{cartCount}</span>
+        </a>
+
+        <a href="/messages" className="messages-button" aria-label="Customer messages">
+          <MessageCircle size={21} /><span className="nav-action-divider" /><span className="nav-action-label">Messages</span>
+          {messageCount > 0 && <span className="messages-count">{messageCount > 99 ? "99+" : messageCount}</span>}
         </a>
 
         <button
@@ -430,6 +459,7 @@ function AppContent() {
   const isWishlistPage = window.location.pathname === "/wishlist";
   const isAboutPage = window.location.pathname === "/about";
   const isContactPage = window.location.pathname === "/contact";
+  const isMessagesPage = window.location.pathname === "/messages";
   const isFaqPage = window.location.pathname === "/faq";
   const isShippingPage = window.location.pathname === "/shipping";
   const isReturnsPage = window.location.pathname === "/returns";
@@ -470,7 +500,7 @@ function AppContent() {
     <>
       <Navbar cartCount={cartCount} wishlistCount={wishlistCount} />
       <div className="page-transition" key={window.location.pathname}>
-        {isShopPage ? <Shop onAddToCart={handleAddToCart} /> : isProductPage ? <ProductDetails onAddToCart={handleAddToCart} /> : isCartPage ? <Cart /> : isCheckoutPage ? <Checkout /> : isWishlistPage ? <Wishlist onAddToCart={handleAddToCart} /> : isAboutPage ? <CmsTextPage pageKey="about" fallback={<AboutPage />} /> : isContactPage ? <Contact /> : isFaqPage ? <CmsTextPage pageKey="faq" fallback={<FAQ />} /> : isShippingPage ? <CmsTextPage pageKey="shipping" fallback={<Shipping />} /> : isReturnsPage ? <CmsTextPage pageKey="returns" fallback={<Returns />} /> : isPrivacyPage ? <CmsTextPage pageKey="privacy" fallback={<Privacy />} /> : isTermsPage ? <CmsTextPage pageKey="terms" fallback={<Terms />} /> : isAccountPage ? <Account /> : <main><Hero /><Categories /><FeaturedProducts onAdd={handleAddToCart} /><About /></main>}
+        {isShopPage ? <Shop onAddToCart={handleAddToCart} /> : isProductPage ? <ProductDetails onAddToCart={handleAddToCart} /> : isCartPage ? <Cart /> : isCheckoutPage ? <Checkout /> : isWishlistPage ? <Wishlist onAddToCart={handleAddToCart} /> : isAboutPage ? <CmsTextPage pageKey="about" fallback={<AboutPage />} /> : isContactPage ? <Contact /> : isMessagesPage ? <CustomerMessages /> : isFaqPage ? <CmsTextPage pageKey="faq" fallback={<FAQ />} /> : isShippingPage ? <CmsTextPage pageKey="shipping" fallback={<Shipping />} /> : isReturnsPage ? <CmsTextPage pageKey="returns" fallback={<Returns />} /> : isPrivacyPage ? <CmsTextPage pageKey="privacy" fallback={<Privacy />} /> : isTermsPage ? <CmsTextPage pageKey="terms" fallback={<Terms />} /> : isAccountPage ? <Account /> : <main><Hero /><Categories /><FeaturedProducts onAdd={handleAddToCart} /><About /></main>}
       </div>
       <WhatsAppFloat />
       <Footer />

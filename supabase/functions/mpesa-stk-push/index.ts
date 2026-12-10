@@ -1,283 +1,431 @@
+
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), {
-  status,
-  headers: { ...corsHeaders, "Content-Type": "application/json" },
-});
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      ...corsHeaders,
+      "Content-Type": "application/json",
+    },
+  });
 
-function normalizePhone(value: string) {
+// Normalize Kenyan M-Pesa phone numbers.
+function normalizePhone(value: string): string {
   const digits = String(value || "").replace(/\D/g, "");
-  if (digits.startsWith("254") && digits.length === 12) return digits;
-  if (digits.startsWith("0") && digits.length === 10) return `254${digits.slice(1)}`;
-  if (digits.startsWith("7") && digits.length === 9) return `254${digits}`;
-  throw new Error("Enter a valid Kenyan M-Pesa number, for example 0712345678.");
+
+  if (digits.startsWith("254") && digits.length === 12) {
+    return digits;
+  }
+
+  if (digits.startsWith("0") && digits.length === 10) {
+    return `254${digits.slice(1)}`;
+  }
+
+  if (digits.startsWith("7") && digits.length === 9) {
+    return `254${digits}`;
+  }
+
+  throw new Error("Enter a valid Kenyan M-Pesa phone number.");
 }
 
-function timestamp() {
-  const now = new Date();
-  const pad = (value: number) => String(value).padStart(2, "0");
-  return `${now.getFullYear()}${pad(now.getMonth() + 1)}${pad(now.getDate())}${pad(now.getHours())}${pad(now.getMinutes())}${pad(now.getSeconds())}`;
-}
+// Generate timestamp using Kenya time.
+function getKenyaTimestamp(): string {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Nairobi",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  }).formatToParts(new Date());
 
-async function darajaToken(baseUrl: string) {
-  const credentials = btoa(`${Deno.env.get("MPESA_CONSUMER_KEY")}:${Deno.env.get("MPESA_CONSUMER_SECRET")}`);
-  const response = await fetch(`${baseUrl}/oauth/v1/generate?grant_type=client_credentials`, {
-    headers: { Authorization: `Basic ${credentials}` },
-  });
-  const data = await response.json();
-  if (!response.ok || !data.access_token) throw new Error(data.errorMessage || "Unable to authenticate with M-Pesa.");
-  return data.access_token as string;
-}
+  const value = (type: string) =>
+    parts.find((part) => part.type === type)?.value || "";
 
-async function handleCallback(
-  payload: Record<string, unknown>,
-  admin: ReturnType<typeof createClient>
-) {
-  const callback = (
-    payload.Body as {
-      stkCallback?: Record<string, unknown>;
-    } | undefined
-  )?.stkCallback;
-
-  if (!callback?.CheckoutRequestID) {
-    console.warn("M-Pesa callback missing CheckoutRequestID");
-    return json({ received: true });
-  }
-
-  const checkoutId = String(callback.CheckoutRequestID);
-  const resultCode = Number(callback.ResultCode);
-
-  if (!Number.isFinite(resultCode)) {
-    console.error("Invalid M-Pesa callback result code");
-    return json({ received: true });
-  }
-
-  const metadata = (
-    (
-      callback.CallbackMetadata as {
-        Item?: Array<{
-          Name: string;
-          Value?: unknown;
-        }>;
-      } | undefined
-    )?.Item || []
-  ).reduce<Record<string, unknown>>((result, item) => {
-    result[item.Name] = item.Value ?? null;
-    return result;
-  }, {});
-
-  const { data: payment, error: lookupError } = await admin
-    .from("payments")
-    .select(
-      "id, order_id, amount, method, status, checkout_request_id, customer_phone, transaction_reference"
-    )
-    .eq("checkout_request_id", checkoutId)
-    .maybeSingle();
-
-  if (lookupError) {
-    console.error("Payment lookup failed:", lookupError);
-    return json({ error: "Payment lookup failed" }, 500);
-  }
-
-  if (!payment) {
-    console.error("Unknown M-Pesa CheckoutRequestID:", checkoutId);
-    return json({ received: true });
-  }
-
-  if (payment.method !== "mpesa") {
-    console.error("Callback does not belong to an M-Pesa payment:", checkoutId);
-    return json({ received: true });
-  }
-
-  if (payment.status !== "pending") {
-    console.log(
-      "Duplicate or previously processed callback:",
-      checkoutId,
-      payment.status
-    );
-
-    return json({
-      received: true,
-      duplicate: true,
-      status: payment.status,
-    });
-  }
-
-  const now = new Date().toISOString();
-
-  if (resultCode !== 0) {
-    const { data: updated, error: updateError } = await admin
-      .from("payments")
-      .update({
-        status: "failed",
-        result_code: String(resultCode),
-        result_description: String(callback.ResultDesc || ""),
-        metadata,
-        updated_at: now,
-      })
-      .eq("id", payment.id)
-      .eq("status", "pending")
-      .select("id")
-      .maybeSingle();
-
-    if (updateError) {
-      console.error("Failed payment update error:", updateError);
-      return json({ error: "Unable to update payment" }, 500);
-    }
-
-    return json({
-      received: true,
-      processed: Boolean(updated),
-    });
-  }
-
-  const receivedAmount = Number(metadata.Amount);
-  const expectedAmount = Number(payment.amount);
-
-  if (
-    !Number.isFinite(receivedAmount) ||
-    receivedAmount !== expectedAmount
-  ) {
-    console.error("M-Pesa amount mismatch:", {
-      checkoutId,
-      expectedAmount,
-      receivedAmount,
-    });
-
-    return json({
-      received: true,
-      error: "Payment amount mismatch. Manual reconciliation required.",
-    });
-  }
-
-  const receipt = String(metadata.MpesaReceiptNumber || "").trim();
-
-  if (!receipt) {
-    console.error("Successful callback missing receipt:", checkoutId);
-
-    return json({
-      received: true,
-      error: "Missing M-Pesa receipt number.",
-    });
-  }
-
-  if (metadata.PhoneNumber != null && payment.customer_phone) {
-    try {
-      const callbackPhone = normalizePhone(String(metadata.PhoneNumber));
-      const originalPhone = normalizePhone(payment.customer_phone);
-
-      if (callbackPhone !== originalPhone) {
-        console.error("M-Pesa phone mismatch:", checkoutId);
-
-        return json({
-          received: true,
-          error: "Phone number mismatch. Manual reconciliation required.",
-        });
-      }
-    } catch (error) {
-      console.error("Phone validation failed:", error);
-
-      return json({
-        received: true,
-        error: "Invalid callback phone number.",
-      });
-    }
-  }
-
-  const { data: updated, error: updateError } = await admin
-    .from("payments")
-    .update({
-      status: "paid",
-      transaction_reference: receipt,
-      payment_date: now,
-      paid_at: now,
-      result_code: "0",
-      result_description: String(callback.ResultDesc || ""),
-      metadata,
-      updated_at: now,
-    })
-    .eq("id", payment.id)
-    .eq("status", "pending")
-    .select("id")
-    .maybeSingle();
-
-  if (updateError) {
-    console.error("Successful payment update failed:", updateError);
-
-    return json({
-      error: "Unable to confirm payment. Callback retry required.",
-    }, 500);
-  }
-
-  if (!updated) {
-    console.log(
-      "Payment was already processed by another callback:",
-      checkoutId
-    );
-
-    return json({
-      received: true,
-      duplicate: true,
-    });
-  }
-
-  console.log("M-Pesa payment successfully confirmed:", {
-    checkoutId,
-    receipt,
-    amount: receivedAmount,
-  });
-
-  return json({
-    received: true,
-    success: true,
-    paymentId: updated.id,
-  });
-}
-
-async function initiate(payload: { orderId: string; phone: string; amount: number }, admin: ReturnType<typeof createClient>) {
-  const phone = normalizePhone(payload.phone);
-  const amount = Math.max(1, Math.round(Number(payload.amount) || 0));
-  const { data: order, error: orderError } = await admin.from("orders").select("id,order_number,customer_name,customer_phone,total_amount,subtotal").eq("id", payload.orderId).single();
-  if (orderError || !order) throw new Error("Order could not be found.");
-  if (normalizePhone(order.customer_phone) !== phone) throw new Error("The M-Pesa number must match the order phone number.");
-  const expectedAmount = Math.round(Number(order.total_amount ?? order.subtotal) || 0);
-  if (expectedAmount !== amount) throw new Error("Payment amount does not match the order total.");
-
-  const environment = Deno.env.get("MPESA_ENVIRONMENT") === "production" ? "https://api.safaricom.co.ke" : "https://sandbox.safaricom.co.ke";
-  const token = await darajaToken(environment);
-  const shortcode = Deno.env.get("MPESA_SHORTCODE");
-  const passkey = Deno.env.get("MPESA_PASSKEY");
-  const callbackUrl = Deno.env.get("MPESA_CALLBACK_URL");
-  if (!shortcode || !passkey || !callbackUrl) throw new Error("M-Pesa server configuration is incomplete.");
-  const time = timestamp();
-  const password = btoa(`${shortcode}${passkey}${time}`);
-  const response = await fetch(`${environment}/mpesa/stkpush/v1/processrequest`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ BusinessShortCode: shortcode, Password: password, Timestamp: time, TransactionType: "CustomerPayBillOnline", Amount: amount, PartyA: phone, PartyB: shortcode, PhoneNumber: phone, CallBackURL: callbackUrl, AccountReference: order.order_number || order.id.slice(0, 12), TransactionDesc: "Luxury Furniture order payment" }),
-  });
-  const result = await response.json();
-  if (!response.ok || result.ResponseCode !== "0") throw new Error(result.errorMessage || result.ResponseDescription || "M-Pesa could not start the payment prompt.");
-  const { error: paymentError } = await admin.from("payments").insert({ order_id: order.id, customer_name: order.customer_name, customer_phone: phone, amount, method: "mpesa", checkout_request_id: result.CheckoutRequestID, merchant_request_id: result.MerchantRequestID, status: "pending", notes: "STK Push sent to customer." });
-  if (paymentError) throw paymentError;
-  return json({ success: true, checkoutRequestId: result.CheckoutRequestID, customerMessage: result.CustomerMessage || "Check your phone and enter your M-Pesa PIN." });
+  return (
+    `${value("year")}${value("month")}${value("day")}` +
+    `${value("hour")}${value("minute")}${value("second")}`
+  );
 }
 
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+  if (request.method === "OPTIONS") {
+    return new Response("ok", { headers: corsHeaders });
+  }
+
+  if (request.method !== "POST") {
+    return json({ error: "Method not allowed." }, 405);
+  }
+
   try {
-    const payload = await request.json();
-    const admin = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-    if (payload?.Body?.stkCallback) return await handleCallback(payload, admin);
-    if (!payload?.orderId || !payload?.phone || !payload?.amount) return json({ error: "orderId, phone and amount are required." }, 400);
-    return await initiate(payload, admin);
+    // 1. Authenticate customer.
+    const authorization = request.headers.get("Authorization");
+
+    if (!authorization?.startsWith("Bearer ")) {
+      return json({
+        error: "Please log in before making payment.",
+      }, 401);
+    }
+
+    const accessToken = authorization.replace("Bearer ", "");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL");
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY");
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+    if (!supabaseUrl || !anonKey || !serviceKey) {
+      throw new Error("Supabase payment configuration is incomplete.");
+    }
+
+    const authClient = createClient(supabaseUrl, anonKey, {
+      global: {
+        headers: {
+          Authorization: `Bearer ${accessToken}`,
+        },
+      },
+    });
+
+    const { data: authData, error: authError } =
+      await authClient.auth.getUser();
+
+    if (authError || !authData.user) {
+      return json({
+        error: "Your session is invalid. Please log in again.",
+      }, 401);
+    }
+
+    const user = authData.user;
+    const admin = createClient(supabaseUrl, serviceKey);
+
+    // 2. Validate order reference.
+    const body = await request.json();
+    const orderId = String(body.orderId || "").trim();
+
+    if (
+      !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+        .test(orderId)
+    ) {
+      return json({ error: "Invalid order reference." }, 400);
+    }
+
+    // 3. Verify order ownership.
+    const { data: order, error: orderError } = await admin
+      .from("orders")
+      .select(
+        "id, customer_id, customer_phone, order_number, total_amount, payment_status, status"
+      )
+      .eq("id", orderId)
+      .eq("customer_id", user.id)
+      .maybeSingle();
+
+    if (orderError) {
+      console.error("Order lookup failed:", orderError);
+      throw new Error("Unable to verify your order.");
+    }
+
+    if (!order) {
+      return json({
+        error: "Order not found or access denied.",
+      }, 404);
+    }
+
+    if (!["pending", "confirmed"].includes(order.status)) {
+      return json({
+        error: "This order is not available for payment.",
+      }, 400);
+    }
+
+    // 4. Calculate outstanding order balance.
+    const total = Number(order.total_amount);
+
+    if (!Number.isFinite(total) || total <= 0) {
+      return json({ error: "Invalid order amount." }, 400);
+    }
+
+    const { data: previousPayments, error: paymentsError } =
+      await admin
+        .from("payments")
+        .select("amount, status, created_at")
+        .eq("order_id", orderId);
+
+    if (paymentsError) {
+      console.error("Payment history lookup failed:", paymentsError);
+      throw new Error("Unable to verify payment history.");
+    }
+
+    const paidAmount = (previousPayments || [])
+      .filter((payment) => payment.status === "paid")
+      .reduce(
+        (sum, payment) => sum + Number(payment.amount),
+        0
+      );
+
+    const outstanding = Math.max(0, total - paidAmount);
+
+    if (outstanding <= 0) {
+      return json({
+        success: true,
+        status: "paid",
+        customerMessage: "This order has already been fully paid.",
+      });
+    }
+
+    // 5. Prevent duplicate pending STK requests.
+    const fiveMinutesAgo = new Date(
+      Date.now() - 5 * 60 * 1000
+    ).toISOString();
+
+    const { data: recentPending, error: pendingError } =
+      await admin
+        .from("payments")
+        .select("id")
+        .eq("order_id", orderId)
+        .eq("method", "mpesa")
+        .eq("status", "pending")
+        .gte("created_at", fiveMinutesAgo)
+        .limit(1);
+
+    if (pendingError) throw pendingError;
+
+    if (recentPending && recentPending.length > 0) {
+      return json({
+        error:
+          "A payment request is already pending. Please check your phone or wait before trying again.",
+      }, 409);
+    }
+
+    // 6. Verify payment phone number.
+    const phone = normalizePhone(
+      String(body.phone || order.customer_phone || "")
+    );
+
+    if (
+      order.customer_phone &&
+      phone !== normalizePhone(order.customer_phone)
+    ) {
+      return json({
+        error:
+          "The payment phone number must match your order phone number.",
+      }, 400);
+    }
+
+    // Safaricom STK Push uses whole KES amounts.
+    const amount = Math.ceil(outstanding);
+
+    // 7. Load Daraja configuration.
+    const environment = Deno.env.get("MPESA_ENVIRONMENT");
+    const shortcode = Deno.env.get("MPESA_SHORTCODE");
+    const partyB = Deno.env.get("MPESA_PARTYB") || shortcode;
+    const consumerKey = Deno.env.get("MPESA_CONSUMER_KEY");
+    const consumerSecret = Deno.env.get("MPESA_CONSUMER_SECRET");
+    const passkey = Deno.env.get("MPESA_PASSKEY");
+    const callbackUrl = Deno.env.get("MPESA_CALLBACK_URL");
+
+    if (
+      !shortcode ||
+      !partyB ||
+      !consumerKey ||
+      !consumerSecret ||
+      !passkey ||
+      !callbackUrl ||
+      !["sandbox", "production"].includes(environment || "")
+    ) {
+      throw new Error("M-Pesa configuration is incomplete.");
+    }
+
+    const baseUrl =
+      environment === "production"
+        ? "https://api.safaricom.co.ke"
+        : "https://sandbox.safaricom.co.ke";
+
+    // 8. Authenticate with Daraja.
+    const credentials = btoa(
+      `${consumerKey}:${consumerSecret}`
+    );
+
+    const tokenResponse = await fetch(
+      `${baseUrl}/oauth/v1/generate?grant_type=client_credentials`,
+      {
+        headers: {
+          Authorization: `Basic ${credentials}`,
+        },
+      }
+    );
+
+    const tokenData = await tokenResponse.json();
+
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      console.error("Daraja authentication failed:", tokenData);
+      throw new Error("Unable to authenticate with Safaricom.");
+    }
+
+    // 9. Generate STK password.
+    const timestamp = getKenyaTimestamp();
+
+    const password = btoa(
+      `${shortcode}${passkey}${timestamp}`
+    );
+
+    // 10. Create pending payment record.
+    const { data: payment, error: insertError } =
+      await admin
+        .from("payments")
+        .insert({
+          order_id: orderId,
+          customer_name:
+            user.user_metadata?.full_name || order.customer_id,
+          customer_phone: phone,
+          amount,
+          method: "mpesa",
+          status: "pending",
+          metadata: {
+            source: "website_checkout",
+            environment,
+            order_number: order.order_number,
+          },
+        })
+        .select("id")
+        .single();
+
+    if (insertError) {
+      console.error("Payment record creation failed:", insertError);
+      throw new Error("Unable to create payment record.");
+    }
+
+    // 11. Prepare STK Push request.
+    const stkPayload = {
+      BusinessShortCode: shortcode,
+      Password: password,
+      Timestamp: timestamp,
+      TransactionType: "CustomerPayBillOnline",
+      Amount: amount,
+      PartyA: phone,
+      PartyB: partyB,
+      PhoneNumber: phone,
+      CallBackURL: callbackUrl,
+      AccountReference: String(
+        order.order_number || orderId
+      ).slice(0, 12),
+      TransactionDesc: "Order Payment",
+    };
+
+    console.log("Initiating M-Pesa STK Push:", {
+      orderId,
+      amount,
+      environment,
+      shortcode,
+      partyB,
+    });
+
+    // 12. Send request to Safaricom.
+    const stkResponse = await fetch(
+      `${baseUrl}/mpesa/stkpush/v1/processrequest`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${tokenData.access_token}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(stkPayload),
+      }
+    );
+
+    const stkResult = await stkResponse.json();
+
+    // 13. Handle Safaricom rejection.
+    if (
+      !stkResponse.ok ||
+      String(stkResult.ResponseCode) !== "0" ||
+      !stkResult.CheckoutRequestID
+    ) {
+      console.error("STK Push rejected:", stkResult);
+
+      await admin
+        .from("payments")
+        .update({
+          status: "failed",
+          result_code: String(
+            stkResult.errorCode ||
+            stkResult.ResponseCode ||
+            "STK_ERROR"
+          ),
+          result_description: String(
+            stkResult.errorMessage ||
+            stkResult.ResponseDescription ||
+            "Safaricom rejected the payment request."
+          ),
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", payment.id);
+
+      throw new Error(
+        stkResult.errorMessage ||
+        stkResult.ResponseDescription ||
+        "Safaricom could not initiate your payment."
+      );
+    }
+
+    // 14. Save Safaricom transaction identifiers.
+    const { error: updateError } = await admin
+      .from("payments")
+      .update({
+        checkout_request_id: stkResult.CheckoutRequestID,
+        merchant_request_id:
+          stkResult.MerchantRequestID || null,
+        updated_at: new Date().toISOString(),
+        metadata: {
+          source: "website_checkout",
+          environment,
+          order_number: order.order_number,
+          merchant_request_id:
+            stkResult.MerchantRequestID || null,
+        },
+      })
+      .eq("id", payment.id);
+
+    if (updateError) {
+      console.error("Payment reference update failed:", updateError);
+
+      throw new Error(
+        "Payment was initiated, but its reference could not be saved. Contact the store before retrying."
+      );
+    }
+
+    // 15. Return successful response to website.
+    console.log("M-PESA STK PUSH INITIATED:", {
+      paymentId: payment.id,
+      orderId,
+      checkoutRequestId: stkResult.CheckoutRequestID,
+      amount,
+    });
+
+    return json({
+      success: true,
+      paymentId: payment.id,
+      checkoutRequestId: stkResult.CheckoutRequestID,
+      merchantRequestId: stkResult.MerchantRequestID,
+      customerMessage:
+        `An M-Pesa payment prompt for KSh ${amount.toLocaleString("en-KE")} has been sent to ${phone}. Enter your M-Pesa PIN to complete payment.`,
+    });
+
   } catch (error) {
-    console.error(error);
-    return json({ error: error instanceof Error ? error.message : "Unable to process M-Pesa payment." }, 400);
+    console.error("M-Pesa STK Push error:", error);
+
+    return json({
+      error:
+        error instanceof Error
+          ? error.message
+          : "Unable to initiate M-Pesa payment.",
+    }, 400);
   }
 });
