@@ -1,5 +1,6 @@
 [functions.mpesa-stk-push]
 verify_jwt = true
+import_map = "./functions/mpesa-stk-push/deno.json"
 
 [functions.mpesa-callback]
 verify_jwt = false

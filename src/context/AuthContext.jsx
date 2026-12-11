@@ -38,7 +38,20 @@ export function AuthProvider({ children }) {
       if (!mounted) return;
       setUser(session?.user ?? null);
       if (!session?.user) { setProfile(null); setLoading(false); }
-      else setTimeout(() => { fetchProfile(session.user).then((nextProfile) => { if (mounted) setProfile(nextProfile); }).catch(() => { if (mounted) setProfile(null); }); }, 0);
+      else setTimeout(async () => {
+        try {
+          const nextProfile = await fetchProfile(session.user);
+          if (mounted) setProfile(nextProfile);
+
+          if (event === "SIGNED_IN" && nextProfile?.role === "customer" && nextProfile.is_active !== false) {
+            const { error: notificationError } = await supabase.rpc("record_customer_login_notification");
+            if (notificationError) console.error("Unable to record customer sign-in notification:", notificationError.message);
+          }
+        } catch (profileError) {
+          if (mounted) setProfile(null);
+          console.error("Unable to load the user profile:", profileError.message);
+        }
+      }, 0);
     });
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);

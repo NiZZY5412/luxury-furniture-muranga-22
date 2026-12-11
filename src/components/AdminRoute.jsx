@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useAuth } from "../context/AuthContext";
+import AdminNotificationToasts from "./AdminNotificationToasts";
 
 export default function AdminRoute({ children, permission }) {
   const { user, loading, isAdmin, can } = useAuth();
@@ -11,5 +12,5 @@ export default function AdminRoute({ children, permission }) {
 
   if (loading) return <div className="auth-loading">Verifying administrator access...</div>;
   if (!user || !allowed) return null;
-  return children;
+  return <>{children}<AdminNotificationToasts user={user} /></>;
 }
